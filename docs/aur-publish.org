@@ -29,8 +29,6 @@ Only packages maintained by =Frestein= are published:
 - telegram-tdlib
 - tgs2png-git
 
-=fuzzel-dmenu-dropin= is excluded: it no longer exists in the AUR.
-
 * How it works
 
 1. Create a temporary clone under =/tmp/aur/<pkg>.XXXXXX= and remove it at
