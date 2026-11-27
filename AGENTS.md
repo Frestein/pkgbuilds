@@ -1,5 +1,8 @@
 # Repository conventions
 
+Commit conventions are documented in
+`docs/commit-conventions.org`; read them before drafting a commit message.
+
 ## telegram-tdlib version bumps
 
 - Bump `telegram-tdlib` by exactly one upstream version at a time. Never skip

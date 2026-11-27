@@ -1,0 +1,125 @@
+#+title: Commit conventions
+#+author: Frestein
+
+This document is the source of truth for commit messages in this repository.
+It defines the message format, the project-specific types, and the canonical
+scope names. History is not rewritten; this document only describes new
+commits.
+
+* Message format
+
+#+begin_src text
+type(scope): description
+type: description
+#+end_src
+
+- The scope is optional. Use =type: description= for changes that do not
+  belong to a specific component.
+- When present, a scope is a single component name without a slash:
+  =nvchecker=, =telegram-tdlib=, =tclint-git=.
+- The description is lowercase and has no trailing period.
+- Keep the subject within 50 characters when possible; 72 is the hard limit.
+- Separate the subject from the body with a blank line.
+- Wrap the body at 72 characters. A line that is only a URL may exceed the
+  limit.
+- Wrap code identifiers in backticks in the subject.
+
+* Types
+
+Conventional Commits types are allowed: =build=, =chore=, =ci=, =docs=,
+=feat=, =fix=, =perf=, =refactor=, =revert=, =style=, =test=.
+
+Two project-specific types are also allowed:
+
+- =bump(<pkg>): <version>= — upstream version upgrade.
+- =init(<pkg>): <version>= — initial import of a new package.
+
+The historical =pkg(<pkg>):= type is deprecated. It remains in the history
+but is rejected by the commit hook for new commits; use =init= instead.
+
+* Scopes
+
+A scope that affects an AUR package must be the exact package name, because
+[[file:../scripts/publish-aur.py][publish-aur.py]] uses it to derive the AUR
+commit message by stripping the scope from the subject. The body is copied
+verbatim, so write it as it should appear in the AUR commit.
+
+For AUR-bound changes:
+
+- One package per commit. Do not combine several packages in one commit.
+- =telegram-tdlib= is bumped by exactly one upstream version at a time; see
+  [[file:../AGENTS.md][AGENTS.md]].
+- Non-package scopes such as =nvchecker= are ignored by the publisher.
+
+#+name: canonical-scopes
+#+begin_src toml :tangle no :eval never
+scopes = [
+  "antifennel",
+  "antifennel-git",
+  "antifennel-lua54",
+  "antifennel-lua55",
+  "nvchecker",
+  "pam-fde-boot-pw-git",
+  "rassumfrassum",
+  "rassumfrassum-git",
+  "tclint",
+  "tclint-git",
+  "telegram-tdlib",
+  "tgs2png-git",
+]
+#+end_src
+
+#+name: scope-list
+#+begin_src emacs-lisp :results raw :exports none
+(let ((file (or buffer-file-name
+                (error "Tangle this block from the Org file"))))
+  (with-temp-buffer
+    (insert-file-contents file)
+    (goto-char (point-min))
+    (re-search-forward "^#\\+name: canonical-scopes$")
+    (re-search-forward "^#\\+begin_src")
+    (let ((start (point))
+          scopes)
+      (re-search-forward "^#\\+end_src")
+      (save-restriction
+        (narrow-to-region start (match-beginning 0))
+        (goto-char (point-min))
+        (while (re-search-forward "\"\\([^\"]+\\)\"" nil t)
+          (push (match-string 1) scopes)))
+      (mapconcat #'identity (nreverse scopes) ","))))
+#+end_src
+
+* Tooling
+
+The commit-message configuration is tangled from this file into
+[[file:../prek.toml][prek.toml]] with =org-babel-tangle=. Edit this Org file,
+not the generated TOML. Both files are committed together.
+
+Install the hooks with =prek install --hook-type commit-msg=. The local hook
+runs [[file:../scripts/check-commit-body.py][scripts/check-commit-body.py]];
+configure it with =prek validate-config=.
+
+#+begin_src toml :tangle ../prek.toml :noweb yes
+# Generated from docs/commit-conventions.org - do not edit directly.
+
+default_install_hook_types = ["commit-msg"]
+
+[[repos]]
+repo = "https://github.com/compilerla/conventional-pre-commit"
+rev = "v4.5.0"
+
+[[repos.hooks]]
+id = "conventional-pre-commit"
+stages = ["commit-msg"]
+args = ["--scopes=<<scope-list()>>", "build", "bump", "chore", "ci", "docs", "feat", "fix", "init", "perf", "refactor", "revert", "style", "test"]
+
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "check-commit-body"
+name = "Check commit body width"
+entry = "python3 scripts/check-commit-body.py"
+language = "system"
+stages = ["commit-msg"]
+#+end_src
