@@ -14,6 +14,7 @@ PACKAGES = (
     "antifennel-git",
     "antifennel-lua54",
     "antifennel-lua55",
+    "lem-webview-nightly",
     "pam-fde-boot-pw-git",
     "rassumfrassum",
     "rassumfrassum-git",
