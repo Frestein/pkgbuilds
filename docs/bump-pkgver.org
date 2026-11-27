@@ -1,0 +1,41 @@
+#+title: Bump package versions
+#+author: Frestein
+
+[[file:../scripts/bump-pkgver.py][scripts/bump-pkgver.py]] finds newer upstream
+versions with =pkgctl version check= and applies them with =pkgctl version
+upgrade=. It lives in the repository root and is not deployed as a dotfile.
+
+* Configuration
+
+Each checked package has its own =.nvchecker.toml= next to its =PKGBUILD=.
+The section name must equal the package's =pkgbase=. Do not put =keyfile=,
+=httptoken= or =token= in these files: =pkgctl= reads the token from
+=$XDG_CONFIG_HOME/nvchecker/keyfile.toml=.
+
+VCS packages define a =pkgver()= function and are skipped: their static
+=pkgver= is only a starting value, and committing a version bump for them
+would fight the dynamic version. =telegram-tdlib= is also skipped: it is
+bumped manually, one upstream version at a time, because its =source= pins a
+commit hash and =telega.el= cannot handle version jumps or downgrades. See
+[[file:../AGENTS.md][AGENTS.md]].
+
+* Workflow
+
+1. Run =python3 scripts/bump-pkgver.py --dry-run= to inspect pending bumps.
+2. Run the script without =--dry-run= to apply them. For each package it:
+   - runs =pkgctl version upgrade=, which sets =pkgver=, resets =pkgrel=1=
+     and updates checksums;
+   - regenerates =.SRCINFO= with =makepkg --printsrcinfo=;
+   - commits =bump(<pkg>): <version>= with an empty body.
+3. Publish the commits with
+   [[file:aur-publish.org][publish-aur.py]].
+
+The script does not use =nvtake=, does not push and does not publish to AUR.
+It only prepares local commits. Use a clean working tree and review the dry
+run first. No package is installed during the process.
+
+* Requirements
+
+The =nvchecker= package provides the version checker; =devtools= provides
+=pkgctl=. The GitHub/GitLab token lives in the XDG keyfile and is never read
+or printed by the script.

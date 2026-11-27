@@ -2,6 +2,8 @@
 
 Commit conventions are documented in
 `docs/commit-conventions.org`; read them before drafting a commit message.
+Version bumps are handled by `scripts/bump-pkgver.py`; see
+`docs/bump-pkgver.org`.
 
 ## telegram-tdlib version bumps
 

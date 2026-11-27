@@ -5,7 +5,8 @@
 maintained package directories from this repository to their AUR git
 repositories. Package directories live under =pkgs/=; the repository stays the
 only place where PKGBUILDs are edited, and AUR repositories are publish
-targets, not a second source of truth.
+targets, not a second source of truth. Version bumps are prepared first by
+[[file:bump-pkgver.org][bump-pkgver.py]]; this script only publishes committed files.
 
 * Usage
 
