@@ -7,8 +7,8 @@
 - This is required by `telega.el`, which does not correctly handle versions
   newer than the ones it supports.
 - When nvchecker reports several versions ahead, use `nvtake` with an explicit
-  version (`nvtake telegram_tdlib=1.8.69`) so the remaining versions stay
-  pending.
+  version exactly as nvchecker reports it, including any `v` prefix
+  (`nvtake telegram_tdlib=v1.8.69`), so the remaining versions stay pending.
 - Never install `telegram-tdlib` while building or verifying it. The user
   installs the needed version personally; `telega.el` does not handle TDLib
   downgrades correctly, so no host install or `pacman -U` is performed here.
