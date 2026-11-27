@@ -58,6 +58,7 @@ scopes = [
   "antifennel-git",
   "antifennel-lua54",
   "antifennel-lua55",
+  "lem-webview-nightly",
   "nvchecker",
   "pam-fde-boot-pw-git",
   "rassumfrassum",
