@@ -63,12 +63,11 @@ def commit_message(repo: Path, package: str) -> tuple[str, str] | None:
         [
             "git",
             "log",
-            "--follow",
             "--diff-filter=AM",
             "-1",
             "--format=%B",
             "--",
-            f"{PKGS_DIR}/{package}/PKGBUILD",
+            f"{PKGS_DIR}/{package}/",
         ],
         cwd=repo,
         capture=True,
