@@ -122,9 +122,16 @@ def publish_package(repo: Path, package: str, dry_run: bool) -> None:
         ).stdout.strip():
             fail(f"{package}: AUR clone is not clean")
 
-        base_head = run(
-            ["git", "rev-parse", "HEAD"], cwd=clone, capture=True
-        ).stdout.strip()
+        head = subprocess.run(
+            ["git", "rev-parse", "--verify", "HEAD"],
+            cwd=clone,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        base_head = head.stdout.strip() if head.returncode == 0 else None
+        if base_head is None:
+            print("  initial publish (empty AUR repository)")
 
         desired = tracked_files(repo, package)
         for tracked in run(
@@ -165,10 +172,14 @@ def publish_package(repo: Path, package: str, dry_run: bool) -> None:
             print("  dry run: nothing committed or pushed")
             return
 
-        remote_head = run(
+        remote_refs = run(
             ["git", "ls-remote", "origin", "refs/heads/master"], cwd=clone, capture=True
-        ).stdout.split()[0]
-        if remote_head != base_head:
+        ).stdout.split()
+        remote_head = remote_refs[0] if remote_refs else None
+        if base_head is None:
+            if remote_head is not None:
+                fail(f"{package}: AUR master appeared since clone, refusing to push")
+        elif remote_head != base_head:
             fail(f"{package}: AUR master changed since clone, refusing to push")
 
         command = ["git", "commit", "-m", subject]

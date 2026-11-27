@@ -46,7 +46,8 @@ Only packages maintained by =Frestein= are published:
 
 Pushes are fast-forward only. The script refuses to publish if the AUR clone
 is dirty or if the remote =master= moved since the clone; it never uses
-=--force=, because AUR history must not be rewritten.
+=--force=, because AUR history must not be rewritten. An empty AUR repository
+is supported: the first publish creates =master=.
 
 * Commit messages
 
