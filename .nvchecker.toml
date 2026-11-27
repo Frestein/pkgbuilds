@@ -1,6 +1,7 @@
 [__config__]
-oldver = "old_ver.json"
-newver = "new_ver.json"
+keyfile = "~/.config/nvchecker/keyfile.toml"
+newver = ".nv_new.json"
+oldver = ".nv_old.json"
 
 [antifennel]
 source = "git"
@@ -11,16 +12,16 @@ prefix = "v"
 [rassumfrassum]
 source = "github"
 github = "joaotavora/rassumfrassum"
-use_latest_release = true
+use_latest_tag = true
 prefix = "v"
 
 [tclint]
 source = "github"
 github = "nmoroze/tclint"
-use_latest_release = true
+use_latest_tag = true
 prefix = "v"
 
-[telegram-tdlib]
+[telegram_tdlib]
 source = "github"
 github = "g000sha256/TDLib"
-use_latest_release = true
+use_latest_tag = true
