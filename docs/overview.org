@@ -1,0 +1,86 @@
+#+title: Repository overview
+#+author: Frestein
+
+* Layout
+
+- =pkgs/<pkg>/= — one directory per package: =PKGBUILD=, =.SRCINFO=,
+  package-local files and optional =.nvchecker.toml=.
+- =docs/= — documentation for the workflows and conventions.
+- =scripts/= — =bump-pkgver.py= and =publish-aur.py=, invoked by path.
+- =prek.toml= — generated commit-message hooks; see
+  [[file:commit-conventions.org][commit-conventions.org]].
+- =.gitattributes= — marks the literate Org sources and generated files.
+
+* Source of truth
+
+This repository is the only place where PKGBUILDs are edited. AUR
+repositories are publish targets; their working copies are temporary clones
+and must not be edited by hand. The =master= branch of each AUR repository
+mirrors the tracked files of the matching =pkgs/<pkg>/= directory.
+
+A new AUR package is created by pushing the first commit into its empty SSH
+repository. Later pushes are fast-forward only: =--force= is never used,
+because AUR history must not be rewritten. Codeberg history may be rewritten
+only with explicit approval. The AUR RPC interface and =cgit= may lag behind
+the per-package git repositories; use the git repository for verification.
+
+* Workflows
+
+** Version bumps
+
+[[file:../scripts/bump-pkgver.py][bump-pkgver.py]] uses per-package
+=.nvchecker.toml= files with =pkgctl version check= and =pkgctl version
+upgrade=. It skips VCS packages (those defining =pkgver()=) and
+=telegram-tdlib=. Upgrades produce one =bump(<pkg>): <version>= commit per
+package with an empty body. There is no =nvtake= step. Always run =--dry-run=
+first. See [[file:bump-pkgver.org][bump-pkgver.org]].
+
+** Publishing
+
+[[file:../scripts/publish-aur.py][publish-aur.py]] copies the tracked files
+of =pkgs/<pkg>/= into a temporary clone under =/tmp/aur=, regenerates
+=.SRCINFO=, takes the AUR message from the last scoped commit touching the
+package directory and pushes to =master=. An empty AUR repository is
+supported: the first publish creates =master=. Always run =--dry-run= first.
+After publishing, verify with =git ls-remote= and by comparing the AUR
+repository with =git archive HEAD pkgs/<pkg>/=. See
+[[file:aur-publish.org][aur-publish.org]].
+
+** Commit messages
+
+One package per scoped commit. The scope must be the exact package name;
+=init= is used for new packages, =bump= for version upgrades and =pkg= is
+deprecated. The scope is stripped by the publisher and the body is copied
+verbatim, so write both as they should appear in AUR. See
+[[file:commit-conventions.org][commit-conventions.org]].
+
+* Local builds
+
+Chroot builds of VCS packages must run from a copy under =/tmp/aur=:
+=pkgver()= rewrites =PKGBUILD= in place. Do not build from the repository
+directory unless the version is known to stay unchanged.
+
+* Secrets
+
+The nvchecker keyfile lives at =$XDG_CONFIG_HOME/nvchecker/keyfile.toml=.
+It is never stored in this repository and must not be read or printed by
+scripts or agents.
+
+* Package-specific rules
+
+** telegram-tdlib
+
+Bump exactly one upstream version at a time; never skip versions, because
+=telega.el= does not correctly handle newer TDLib versions or downgrades.
+When nvchecker is ahead by several versions, take the exact version string
+with =nvtake=, including any =v= prefix. Never install =telegram-tdlib= while
+building or verifying it; the user installs the needed version personally.
+
+** lem-webview-nightly
+
+The package tracks the moving =nightly-latest= tag. =options=('!strip')= is
+required: =strip= removes the Lisp core appended by =save-lisp-and-die=,
+which makes the executable fail with =Can't find sbcl.core=. Installation is
+minimal: the executable goes to =/usr/bin/lem= together with a desktop entry
+and an icon. There is no stable =lem-webview= package because the latest
+stable upstream tag (=v2.3.0=) does not contain a =webview= build target.

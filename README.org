@@ -1,0 +1,12 @@
+#+title: pkgbuilds
+#+author: Frestein
+
+This repository holds the PKGBUILDs for the Arch packages I maintain. Each
+package lives in its own directory under =pkgs/=.
+
+This repository is the only place where PKGBUILDs are edited. The AUR
+repositories are publish targets: files are copied from here and pushed to
+the matching package repositories on =aur.archlinux.org=.
+
+For the repository layout, workflows and package-specific rules, see
+[[file:docs/overview.org][docs/overview.org]].
