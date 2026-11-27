@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""Publish pkgbuilds package directories to their AUR repositories."""
+
+import argparse
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+PACKAGES = (
+    "antifennel",
+    "antifennel-git",
+    "antifennel-lua54",
+    "antifennel-lua55",
+    "pam-fde-boot-pw-git",
+    "rassumfrassum",
+    "rassumfrassum-git",
+    "tclint",
+    "tclint-git",
+    "telegram-tdlib",
+    "tgs2png-git",
+)
+
+TEMP_ROOT = Path("/tmp/aur")
+PKGS_DIR = "pkgs"
+SCOPE_RE = re.compile(r"^([A-Za-z][A-Za-z0-9._-]*)\(([^)]+)\):\s?(.*)$")
+
+
+def fail(message: str) -> None:
+    print(f"error: {message}", file=sys.stderr)
+    sys.exit(1)
+
+
+def run(
+    cmd: list[str],
+    *,
+    cwd: Path | None = None,
+    capture: bool = False,
+    stdout=None,
+) -> subprocess.CompletedProcess[str]:
+    result = subprocess.run(
+        cmd, check=False, cwd=cwd, text=True, capture_output=capture, stdout=stdout
+    )
+    if result.returncode != 0:
+        if capture and result.stderr:
+            print(result.stderr.rstrip(), file=sys.stderr)
+        fail(f"{' '.join(cmd)} exited with {result.returncode}")
+    return result
+
+
+def tracked_files(repo: Path, package: str) -> set[Path]:
+    prefix = f"{PKGS_DIR}/{package}"
+    output = run(
+        ["git", "ls-files", "-z", "--", f"{prefix}/"], cwd=repo, capture=True
+    ).stdout
+    return {Path(name).relative_to(prefix) for name in output.split("\0") if name}
+
+
+def commit_message(repo: Path, package: str) -> tuple[str, str] | None:
+    log = run(
+        [
+            "git",
+            "log",
+            "--follow",
+            "--diff-filter=AM",
+            "-1",
+            "--format=%B",
+            "--",
+            f"{PKGS_DIR}/{package}/PKGBUILD",
+        ],
+        cwd=repo,
+        capture=True,
+    ).stdout.strip("\n")
+    lines = log.splitlines()
+    if not lines:
+        fail(f"no commit found for {package}")
+
+    subject = lines[0]
+    body = "\n".join(lines[1:]).strip("\n")
+    match = SCOPE_RE.match(subject)
+    if match:
+        scope = match.group(2)
+        if scope != package:
+            print(
+                f"warning: {package}: last commit has scope {scope!r}, skipped",
+                file=sys.stderr,
+            )
+            return None
+        subject = f"{match.group(1)}: {match.group(3)}"
+    return subject, body
+
+
+def publish_package(repo: Path, package: str, dry_run: bool) -> None:
+    TEMP_ROOT.mkdir(parents=True, exist_ok=True)
+    clone = Path(tempfile.mkdtemp(prefix=f"{package}.", dir=TEMP_ROOT))
+    try:
+        print(f"=== {package} ===")
+        run(
+            [
+                "git",
+                "clone",
+                "--quiet",
+                f"https://aur.archlinux.org/{package}.git",
+                str(clone),
+            ]
+        )
+        run(
+            [
+                "git",
+                "remote",
+                "set-url",
+                "--push",
+                "origin",
+                f"ssh://aur@aur.archlinux.org/{package}.git",
+            ],
+            cwd=clone,
+        )
+        if run(
+            ["git", "status", "--porcelain"], cwd=clone, capture=True
+        ).stdout.strip():
+            fail(f"{package}: AUR clone is not clean")
+
+        base_head = run(
+            ["git", "rev-parse", "HEAD"], cwd=clone, capture=True
+        ).stdout.strip()
+
+        desired = tracked_files(repo, package)
+        for tracked in run(
+            ["git", "ls-files", "-z"], cwd=clone, capture=True
+        ).stdout.split("\0"):
+            if tracked and Path(tracked) not in desired:
+                (clone / tracked).unlink(missing_ok=True)
+
+        for relative in sorted(desired):
+            destination = clone / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(repo / PKGS_DIR / package / relative, destination)
+
+        with (clone / ".SRCINFO").open("w") as srcinfo:
+            run(["makepkg", "--printsrcinfo"], cwd=clone, capture=False, stdout=srcinfo)
+
+        run(["git", "add", "-A"], cwd=clone)
+        diff = subprocess.run(
+            ["git", "diff", "--cached", "--quiet"], check=False, cwd=clone
+        )
+        if diff.returncode == 0:
+            print("  no changes, skipped")
+            return
+
+        message = commit_message(repo, package)
+        if message is None:
+            return
+        subject, body = message
+
+        print(f"  {subject}")
+        print(
+            run(
+                ["git", "diff", "--cached", "--stat"], cwd=clone, capture=True
+            ).stdout.rstrip()
+        )
+
+        if dry_run:
+            print("  dry run: nothing committed or pushed")
+            return
+
+        remote_head = run(
+            ["git", "ls-remote", "origin", "refs/heads/master"], cwd=clone, capture=True
+        ).stdout.split()[0]
+        if remote_head != base_head:
+            fail(f"{package}: AUR master changed since clone, refusing to push")
+
+        command = ["git", "commit", "-m", subject]
+        if body:
+            command.extend(["-m", body])
+        run(command, cwd=clone)
+        run(["git", "push", "--quiet", "origin", "HEAD:master"], cwd=clone)
+        print("  published")
+    finally:
+        shutil.rmtree(clone, ignore_errors=True)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="show what would be published without committing or pushing",
+    )
+    parser.add_argument(
+        "--pkg", choices=PACKAGES, help="publish only the given package"
+    )
+    args = parser.parse_args()
+
+    repo = Path(
+        run(
+            ["git", "rev-parse", "--show-toplevel"],
+            cwd=Path(__file__).resolve().parent,
+            capture=True,
+        ).stdout.strip()
+    )
+
+    for package in (args.pkg,) if args.pkg else PACKAGES:
+        publish_package(repo, package, args.dry_run)
+
+
+if __name__ == "__main__":
+    main()

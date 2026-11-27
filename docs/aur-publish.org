@@ -1,0 +1,93 @@
+#+title: Publish AUR packages
+#+author: Frestein
+
+[[file:../scripts/publish-aur.py][scripts/publish-aur.py]] publishes the
+maintained package directories from this repository to their AUR git
+repositories. Package directories live under =pkgs/=; the repository stays the
+only place where PKGBUILDs are edited, and AUR repositories are publish
+targets, not a second source of truth.
+
+* Usage
+
+#+begin_src sh :eval no
+python3 scripts/publish-aur.py --dry-run          # inspect pending changes
+python3 scripts/publish-aur.py                    # publish all packages
+python3 scripts/publish-aur.py --pkg tclint-git   # publish one package
+#+end_src
+
+The =--dry-run= mode creates temporary clones and shows the pending commits,
+but never commits or pushes. Always inspect it before a real run.
+
+* Packages
+
+Only packages maintained by =Frestein= are published:
+
+- antifennel, antifennel-git, antifennel-lua54, antifennel-lua55
+- pam-fde-boot-pw-git
+- rassumfrassum, rassumfrassum-git
+- tclint, tclint-git
+- telegram-tdlib
+- tgs2png-git
+
+=fuzzel-dmenu-dropin= is excluded: it no longer exists in the AUR.
+
+* How it works
+
+1. Create a temporary clone under =/tmp/aur/<pkg>.XXXXXX= and remove it at
+   the end.
+2. Fetch over HTTPS from =https://aur.archlinux.org/<pkg>.git=, set the push
+   URL to =ssh://aur@aur.archlinux.org/<pkg>.git=.
+3. Copy only files tracked by =git ls-files pkgs/<pkg>/=. Files present in
+   AUR but absent here are removed.
+4. Regenerate =.SRCINFO= with =makepkg --printsrcinfo=.
+5. Skip the package if nothing changed. Otherwise commit with a message
+   derived from the last commit touching the package directory, then push
+   to =master=.
+
+Pushes are fast-forward only. The script refuses to publish if the AUR clone
+is dirty or if the remote =master= moved since the clone; it never uses
+=--force=, because AUR history must not be rewritten.
+
+* Commit messages
+
+One AUR package corresponds to one scoped commit in this repository. The
+scope must be the exact package name:
+
+#+begin_src text
+bump(telegram-tdlib): 1.8.70
+fix(tgs2png-git): unversion provides
+init(new-package): 1.0
+#+end_src
+
+The script strips the scope from the subject, so the AUR commit reads
+=bump: 1.8.70=, =fix: unversion provides= and so on. The body is copied
+verbatim, so write it with AUR publication in mind. Use =init(<pkg>):= for
+new packages; the old =pkg(<pkg>):= form is no longer used. Commits whose
+scope is not a package name are skipped.
+
+* Chroot verification
+
+Devtools' =pkgctl build= builds in a clean chroot, but it bind-mounts the
+package directory into the chroot. For VCS packages =makepkg= then runs
+=pkgver()= against the repository copy, rewriting =pkgver= and resetting
+=pkgrel=1= in the working tree.
+
+Therefore chroot builds must be run from a **copy** of the package under
+=/tmp/aur=, not from the repository directory. Dependencies that are not in
+the official repositories (for example =rlottie= for =tgs2png-git=) are
+supplied with =pkgctl build -I <package>.pkg.tar.zst=. The =checkpkg= warning
+about missing repository packages is expected and harmless.
+
+This is a manual verification step; =publish-aur.py= only publishes files.
+
+* Requirements
+
+- =git=, =makepkg=, =devtools= for manual chroot builds.
+- AUR SSH authentication for pushing.
+
+* Safety
+
+The script never reads =~/.config/nvchecker/keyfile.toml= or any other
+secret, and never edits deployed dotfiles. Review the =--dry-run= output
+before publishing. After publication, compare the AUR repositories with
+=git ls-remote= and delete the old working copies in =Projects/aur=.
