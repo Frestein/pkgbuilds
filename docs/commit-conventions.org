@@ -61,6 +61,8 @@ scopes = [
   "firefox-tridactyl-native-bin",
   "lem",
   "lem-nightly",
+  "lem-sdl2",
+  "lem-sdl3-nightly",
   "lem-webview-nightly",
   "nvchecker",
   "pam-fde-boot-pw-git",
