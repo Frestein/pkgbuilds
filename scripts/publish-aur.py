@@ -15,6 +15,8 @@ PACKAGES = (
     "antifennel-lua54",
     "antifennel-lua55",
     "firefox-tridactyl-native-bin",
+    "lem",
+    "lem-nightly",
     "lem-webview-nightly",
     "pam-fde-boot-pw-git",
     "rassumfrassum",

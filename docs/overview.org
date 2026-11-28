@@ -76,6 +76,15 @@ When nvchecker is ahead by several versions, take the exact version string
 with =nvtake=, including any =v= prefix. Never install =telegram-tdlib= while
 building or verifying it; the user installs the needed version personally.
 
+** lem and lem-nightly
+
+The unqualified name =lem= belongs to the ncurses frontend, the default in
+upstream Nix packaging. =lem= tracks the stable =v*= tags; its nvchecker
+config uses =include_regex= to ignore =nightly-*= tags. =lem-nightly= tracks
+the moving =nightly-latest= tag and has no nvchecker config because it is a
+VCS package. All Lem packages install the executable to =/usr/bin/lem= and
+declare mutual =conflicts=.
+
 ** lem-webview-nightly
 
 The package tracks the moving =nightly-latest= tag. =options=('!strip')= is
