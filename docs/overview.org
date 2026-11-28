@@ -85,6 +85,13 @@ the moving =nightly-latest= tag and has no nvchecker config because it is a
 VCS package. All Lem packages install the executable to =/usr/bin/lem= and
 declare mutual =conflicts=.
 
+** lem-sdl2 and lem-sdl3-nightly
+
+=lem-sdl2= tracks the stable =v*= tags with =make sdl2=; =lem-sdl3-nightly=
+tracks =nightly-latest= with =make sdl3=. SDL2 is deprecated upstream and
+SDL3 is experimental. These are optional frontends; the mutual =conflicts=
+across all Lem packages prevent them from fighting over =/usr/bin/lem=.
+
 ** lem-webview-nightly
 
 The package tracks the moving =nightly-latest= tag. =options=('!strip')= is

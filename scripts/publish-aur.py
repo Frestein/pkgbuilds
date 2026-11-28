@@ -17,6 +17,8 @@ PACKAGES = (
     "firefox-tridactyl-native-bin",
     "lem",
     "lem-nightly",
+    "lem-sdl2",
+    "lem-sdl3-nightly",
     "lem-webview-nightly",
     "pam-fde-boot-pw-git",
     "rassumfrassum",

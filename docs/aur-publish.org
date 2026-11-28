@@ -25,7 +25,7 @@ Only packages maintained by =Frestein= are published:
 
 - antifennel, antifennel-git, antifennel-lua54, antifennel-lua55
 - firefox-tridactyl-native-bin
-- lem, lem-nightly, lem-webview-nightly
+- lem, lem-nightly, lem-sdl2, lem-sdl3-nightly, lem-webview-nightly
 - pam-fde-boot-pw-git
 - rassumfrassum, rassumfrassum-git
 - tclint, tclint-git
