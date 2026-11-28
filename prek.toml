@@ -9,7 +9,7 @@ rev = "v4.5.0"
 [[repos.hooks]]
 id = "conventional-pre-commit"
 stages = ["commit-msg"]
-args = ["--scopes=antifennel,antifennel-git,antifennel-lua54,antifennel-lua55,lem-webview-nightly,nvchecker,pam-fde-boot-pw-git,rassumfrassum,rassumfrassum-git,tclint,tclint-git,telegram-tdlib,tgs2png-git", "build", "bump", "chore", "ci", "docs", "feat", "fix", "init", "perf", "refactor", "revert", "style", "test"]
+args = ["--scopes=antifennel,antifennel-git,antifennel-lua54,antifennel-lua55,firefox-tridactyl-native-bin,lem-webview-nightly,nvchecker,pam-fde-boot-pw-git,rassumfrassum,rassumfrassum-git,tclint,tclint-git,telegram-tdlib,tgs2png-git", "build", "bump", "chore", "ci", "docs", "feat", "fix", "init", "perf", "refactor", "revert", "style", "test"]
 
 [[repos]]
 repo = "local"
