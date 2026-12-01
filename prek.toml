@@ -1,4 +1,4 @@
-# Generated from docs/commit-conventions.org - do not edit directly.
+# Generated from docs/tooling.org - do not edit directly.
 
 default_install_hook_types = ["commit-msg"]
 

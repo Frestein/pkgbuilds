@@ -8,7 +8,7 @@
 - =docs/= — documentation for the workflows and conventions.
 - =scripts/= — =bump-pkgver.py= and =publish-aur.py=, invoked by path.
 - =prek.toml= — generated commit-message hooks; see
-  [[file:commit-conventions.org][commit-conventions.org]].
+  [[file:tooling.org][tooling.org]].
 - =.gitattributes= — marks the literate Org sources and generated files.
 
 * Source of truth

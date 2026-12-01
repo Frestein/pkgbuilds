@@ -1,0 +1,103 @@
+#+title: Tooling
+#+author: Frestein
+#+description: Machine-readable commit scopes and generated prek configuration.
+
+* Commit hooks
+
+The block below is the machine-readable list of canonical commit scopes: one
+per AUR package plus the non-package scopes used by tooling. It is consumed
+when tangling =prek.toml=; see [[file:commit-conventions.org][commit conventions]]
+for the human-readable rules.
+
+#+name: canonical-scopes
+#+begin_src toml :tangle no :eval never
+scopes = [
+  "antifennel",
+  "antifennel-git",
+  "antifennel-lua54",
+  "antifennel-lua55",
+  "firefox-tridactyl-native-bin",
+  "lem",
+  "lem-nightly",
+  "lem-sdl2",
+  "lem-sdl3-nightly",
+  "lem-webview-nightly",
+  "nvchecker",
+  "pam-fde-boot-pw-git",
+  "rassumfrassum",
+  "rassumfrassum-git",
+  "tclint",
+  "tclint-git",
+  "telegram-tdlib",
+  "tgs2png-git",
+]
+#+end_src
+
+#+name: scope-list
+#+begin_src emacs-lisp :results raw :exports none
+(let ((file (or buffer-file-name
+                (error "Tangle this block from the Org file"))))
+  (with-temp-buffer
+    (insert-file-contents file)
+    (goto-char (point-min))
+    (re-search-forward "^#\\+name: canonical-scopes$")
+    (re-search-forward "^#\\+begin_src")
+    (let ((start (point))
+          scopes)
+      (re-search-forward "^#\\+end_src")
+      (save-restriction
+        (narrow-to-region start (match-beginning 0))
+        (goto-char (point-min))
+        (while (re-search-forward "\"\\([^\"]+\\)\"" nil t)
+          (push (match-string 1) scopes)))
+      (mapconcat #'identity (nreverse scopes) ","))))
+#+end_src
+
+The hook configuration below owns =prek.toml=; do not edit the generated file.
+
+#+begin_src toml :tangle ../prek.toml :noweb yes
+# Generated from docs/tooling.org - do not edit directly.
+
+default_install_hook_types = ["commit-msg"]
+
+[[repos]]
+repo = "https://github.com/compilerla/conventional-pre-commit"
+rev = "v4.5.0"
+
+[[repos.hooks]]
+id = "conventional-pre-commit"
+stages = ["commit-msg"]
+args = ["--scopes=<<scope-list()>>", "build", "bump", "chore", "ci", "docs", "feat", "fix", "init", "perf", "refactor", "revert", "style", "test"]
+
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "check-commit-body"
+name = "Check commit body width"
+entry = "python3 scripts/check-commit-body.py"
+language = "system"
+stages = ["commit-msg"]
+
+[[repos.hooks]]
+id = "check-commit-body-tests"
+name = "Test commit body checker"
+entry = "python3 -m unittest discover -s scripts/tests -p 'test_*.py'"
+language = "system"
+stages = ["commit-msg"]
+pass_filenames = false
+always_run = true
+#+end_src
+
+* Regenerating
+
+Tangle this file from the repository root:
+
+#+begin_src sh :eval no
+emacs --batch -Q --eval "(progn (require 'org) (setq org-confirm-babel-evaluate nil) (org-babel-tangle-file \"docs/tooling.org\"))"
+#+end_src
+
+Install the hooks with =prek install --hook-type commit-msg=. The local hooks
+run [[file:../scripts/check-commit-body.py][scripts/check-commit-body.py]] and the regression tests in
+=scripts/tests/=, both in the =commit-msg= stage. =prek.toml= is
+=linguist-generated=; keep that attribute.

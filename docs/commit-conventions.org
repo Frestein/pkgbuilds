@@ -2,9 +2,8 @@
 #+author: Frestein
 
 This document is the source of truth for commit messages in this repository.
-It defines the message format, the project-specific types, and the canonical
-scope names. History is not rewritten; this document only describes new
-commits.
+It defines the message format and the project-specific types. History is not
+rewritten; this document only describes new commits.
 
 * Message format
 
@@ -51,92 +50,9 @@ For AUR-bound changes:
   [[file:../AGENTS.md][AGENTS.md]].
 - Non-package scopes such as =nvchecker= are ignored by the publisher.
 
-#+name: canonical-scopes
-#+begin_src toml :tangle no :eval never
-scopes = [
-  "antifennel",
-  "antifennel-git",
-  "antifennel-lua54",
-  "antifennel-lua55",
-  "firefox-tridactyl-native-bin",
-  "lem",
-  "lem-nightly",
-  "lem-sdl2",
-  "lem-sdl3-nightly",
-  "lem-webview-nightly",
-  "nvchecker",
-  "pam-fde-boot-pw-git",
-  "rassumfrassum",
-  "rassumfrassum-git",
-  "tclint",
-  "tclint-git",
-  "telegram-tdlib",
-  "tgs2png-git",
-]
-#+end_src
-
-#+name: scope-list
-#+begin_src emacs-lisp :results raw :exports none
-(let ((file (or buffer-file-name
-                (error "Tangle this block from the Org file"))))
-  (with-temp-buffer
-    (insert-file-contents file)
-    (goto-char (point-min))
-    (re-search-forward "^#\\+name: canonical-scopes$")
-    (re-search-forward "^#\\+begin_src")
-    (let ((start (point))
-          scopes)
-      (re-search-forward "^#\\+end_src")
-      (save-restriction
-        (narrow-to-region start (match-beginning 0))
-        (goto-char (point-min))
-        (while (re-search-forward "\"\\([^\"]+\\)\"" nil t)
-          (push (match-string 1) scopes)))
-      (mapconcat #'identity (nreverse scopes) ","))))
-#+end_src
-
 * Tooling
 
-The commit-message configuration is tangled from this file into
-[[file:../prek.toml][prek.toml]] with =org-babel-tangle=. Edit this Org file,
-not the generated TOML. Both files are committed together.
-
-Install the hooks with =prek install --hook-type commit-msg=. The local hook
-runs [[file:../scripts/check-commit-body.py][scripts/check-commit-body.py]];
-configure it with =prek validate-config=. Regression tests live in
-=scripts/tests/= and run through the =check-commit-body-tests= hook in the
-same =commit-msg= stage, so no extra hook types are needed.
-
-#+begin_src toml :tangle ../prek.toml :noweb yes
-# Generated from docs/commit-conventions.org - do not edit directly.
-
-default_install_hook_types = ["commit-msg"]
-
-[[repos]]
-repo = "https://github.com/compilerla/conventional-pre-commit"
-rev = "v4.5.0"
-
-[[repos.hooks]]
-id = "conventional-pre-commit"
-stages = ["commit-msg"]
-args = ["--scopes=<<scope-list()>>", "build", "bump", "chore", "ci", "docs", "feat", "fix", "init", "perf", "refactor", "revert", "style", "test"]
-
-[[repos]]
-repo = "local"
-
-[[repos.hooks]]
-id = "check-commit-body"
-name = "Check commit body width"
-entry = "python3 scripts/check-commit-body.py"
-language = "system"
-stages = ["commit-msg"]
-
-[[repos.hooks]]
-id = "check-commit-body-tests"
-name = "Test commit body checker"
-entry = "python3 -m unittest discover -s scripts/tests -p 'test_*.py'"
-language = "system"
-stages = ["commit-msg"]
-pass_filenames = false
-always_run = true
-#+end_src
+The canonical scopes and the generated commit hooks live in
+[[file:tooling.org][docs/tooling.org]]. Edit that Org file, not the generated
+=prek.toml=. The local hooks check commit body width and run the regression
+tests in =scripts/tests/= in the =commit-msg= stage.
