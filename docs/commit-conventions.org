@@ -103,7 +103,9 @@ not the generated TOML. Both files are committed together.
 
 Install the hooks with =prek install --hook-type commit-msg=. The local hook
 runs [[file:../scripts/check-commit-body.py][scripts/check-commit-body.py]];
-configure it with =prek validate-config=.
+configure it with =prek validate-config=. Regression tests live in
+=scripts/tests/= and run through the =check-commit-body-tests= hook in the
+same =commit-msg= stage, so no extra hook types are needed.
 
 #+begin_src toml :tangle ../prek.toml :noweb yes
 # Generated from docs/commit-conventions.org - do not edit directly.
@@ -128,4 +130,13 @@ name = "Check commit body width"
 entry = "python3 scripts/check-commit-body.py"
 language = "system"
 stages = ["commit-msg"]
+
+[[repos.hooks]]
+id = "check-commit-body-tests"
+name = "Test commit body checker"
+entry = "python3 -m unittest discover -s scripts/tests -p 'test_*.py'"
+language = "system"
+stages = ["commit-msg"]
+pass_filenames = false
+always_run = true
 #+end_src
