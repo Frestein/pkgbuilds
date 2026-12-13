@@ -31,9 +31,10 @@ the per-package git repositories; use the git repository for verification.
 [[file:../scripts/bump-pkgver.py][bump-pkgver.py]] uses per-package
 =.nvchecker.toml= files with =pkgctl version check= and =pkgctl version
 upgrade=. It skips VCS packages (those defining =pkgver()=) and
-=telegram-tdlib=. Upgrades produce one =bump(<pkg>): <version>= commit per
-package with an empty body. There is no =nvtake= step. Always run =--dry-run=
-first. See [[file:bump-pkgver.org][bump-pkgver.org]].
+=telegram-tdlib=. Both modes require a clean working tree and abort on
+version-check failures. Upgrades produce one =bump(<pkg>): <version>= commit
+per package with an empty body. There is no =nvtake= step. Always run
+=--dry-run= first. See [[file:bump-pkgver.org][bump-pkgver.org]].
 
 ** Publishing
 

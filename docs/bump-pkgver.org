@@ -8,8 +8,10 @@ upgrade=. It lives in the repository root and is not deployed as a dotfile.
 * Configuration
 
 Each checked package has its own =.nvchecker.toml= next to its =PKGBUILD=.
-The section name must equal the package's =pkgbase=. Do not put =keyfile=,
-=httptoken= or =token= in these files: =pkgctl= reads the token from
+The section name must equal the package's =pkgbase=. The package directory
+name must also match =pkgbase=; otherwise the script stops with an error
+instead of guessing a path. Do not put =keyfile=, =httptoken= or =token= in
+these files: =pkgctl= reads the token from
 =$XDG_CONFIG_HOME/nvchecker/keyfile.toml=.
 
 VCS packages define a =pkgver()= function and are skipped: their static
@@ -25,14 +27,18 @@ commit hash and =telega.el= cannot handle version jumps or downgrades. See
 2. Run the script without =--dry-run= to apply them. For each package it:
    - runs =pkgctl version upgrade=, which sets =pkgver=, resets =pkgrel=1=
      and updates checksums;
-   - regenerates =.SRCINFO= with =makepkg --printsrcinfo=;
-   - commits =bump(<pkg>): <version>= with an empty body.
+   - regenerates =.SRCINFO= atomically with =makepkg --printsrcinfo=;
+   - commits =bump(<pkg>): <version>= with an empty body, including only
+     that package's =PKGBUILD= and =.SRCINFO=.
 3. Publish the commits with
    [[file:aur-publish.org][publish-aur.py]].
 
-The script does not use =nvtake=, does not push and does not publish to AUR.
-It only prepares local commits. Use a clean working tree and review the dry
-run first. No package is installed during the process.
+Both modes require a clean working tree. The script aborts before making any
+changes if =pkgctl version check= reports a failure. A =.SRCINFO= is replaced
+only after =makepkg= succeeds; a failed or empty run leaves the previous file
+intact. The script does not use =nvtake=, does not push and does not publish
+to AUR. It only prepares local commits. Review the dry run first. No package
+is installed during the process.
 
 * Requirements
 

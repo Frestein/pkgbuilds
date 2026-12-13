@@ -3,9 +3,12 @@
 
 import argparse
 import json
+import os
 import re
+import stat
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 PKGS_DIR = "pkgs"
@@ -33,6 +36,18 @@ def run(
             print(result.stderr.rstrip(), file=sys.stderr)
         fail(f"{' '.join(cmd)} exited with {result.returncode}")
     return result
+
+
+def ensure_clean_worktree(repo: Path) -> None:
+    """Abort when the source repository has uncommitted or untracked files."""
+    status = run(
+        ["git", "status", "--porcelain", "--untracked-files=normal"],
+        cwd=repo,
+        capture=True,
+    ).stdout.rstrip()
+    if status:
+        print(status, file=sys.stderr)
+        fail("working tree is not clean; commit or stash changes before bumping")
 
 
 def configured_packages(repo: Path) -> list[Path]:
@@ -66,6 +81,77 @@ def check_versions(repo: Path, paths: list[Path]) -> list[dict]:
     return json.loads(result.stdout)
 
 
+def ensure_version_check_succeeded(entries: list[dict]) -> None:
+    """Abort before any changes when nvchecker reported failures."""
+    failures = [entry for entry in entries if entry.get("status") == "failure"]
+    if not failures:
+        return
+    for entry in failures:
+        package = entry.get("pkgbase") or "<unknown>"
+        message = entry.get("message") or "version check failed"
+        print(f"error: {package}: {message}", file=sys.stderr)
+    fail("version check failed; no packages were bumped")
+
+
+def pending_bumps(entries: list[dict], skipped: set[str]) -> list[dict]:
+    """Return out-of-date entries that are not handled manually."""
+    return [
+        entry
+        for entry in entries
+        if entry.get("out_of_date") and entry.get("pkgbase") not in skipped
+    ]
+
+
+def ensure_known_packages(entries: list[dict], by_name: dict[str, Path]) -> None:
+    """Abort when a pkgbase cannot be mapped to a package directory."""
+    unknown = sorted(
+        {
+            str(entry.get("pkgbase") or "<unknown>")
+            for entry in entries
+            if entry.get("pkgbase") not in by_name
+        }
+    )
+    if not unknown:
+        return
+    for package in unknown:
+        print(
+            f"error: {package}: pkgbase does not match any package directory",
+            file=sys.stderr,
+        )
+    fail("cannot map pkgbase to package directories")
+
+
+def regenerate_srcinfo(path: Path) -> None:
+    """Regenerate .SRCINFO atomically, preserving the existing file mode."""
+    result = run(["makepkg", "--printsrcinfo"], cwd=path, capture=True)
+    content = result.stdout
+    if not content.strip():
+        fail(f"{path.name}: makepkg produced empty .SRCINFO")
+
+    target = path / ".SRCINFO"
+    mode = stat.S_IMODE(target.stat().st_mode) if target.exists() else 0o644
+    descriptor, temporary = tempfile.mkstemp(dir=path, prefix=".SRCINFO.", text=True)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+            stream.write(content)
+        os.chmod(temporary, mode)
+        os.replace(temporary, target)
+    except OSError as error:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        fail(f"{path.name}: failed to write .SRCINFO: {error}")
+
+
+def commit_bump(repo: Path, path: Path, subject: str) -> None:
+    """Stage and commit only the bumped PKGBUILD and .SRCINFO."""
+    relative = path.relative_to(repo)
+    files = [str(relative / "PKGBUILD"), str(relative / ".SRCINFO")]
+    run(["git", "add", "--", *files], cwd=repo)
+    run(["git", "commit", "-m", subject, "--", *files], cwd=repo)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -82,6 +168,7 @@ def main() -> None:
             capture=True,
         ).stdout.strip()
     )
+    ensure_clean_worktree(repo)
 
     paths = configured_packages(repo)
     if not paths:
@@ -98,15 +185,14 @@ def main() -> None:
             print(f"warning: {path.name}: bumped manually, skipped", file=sys.stderr)
             skipped.add(path.name)
 
-    pending = [
-        entry
-        for entry in check_versions(repo, paths)
-        if entry.get("out_of_date") and entry.get("pkgbase") not in skipped
-    ]
+    entries = check_versions(repo, paths)
+    ensure_version_check_succeeded(entries)
+    pending = pending_bumps(entries, skipped)
     if not pending:
         print("No version bumps.")
         return
 
+    ensure_known_packages(pending, by_name)
     for entry in pending:
         print(
             f"{entry['pkgbase']}: {entry['local_version']} -> {entry['upstream_version']}"
@@ -120,22 +206,9 @@ def main() -> None:
         package = entry["pkgbase"]
         path = by_name[package]
         run(["pkgctl", "version", "upgrade", str(path.relative_to(repo))], cwd=repo)
-        with (path / ".SRCINFO").open("w") as srcinfo:
-            run(["makepkg", "--printsrcinfo"], cwd=path, stdout=srcinfo)
-
-        relative = path.relative_to(repo)
-        run(
-            [
-                "git",
-                "add",
-                "--",
-                str(relative / "PKGBUILD"),
-                str(relative / ".SRCINFO"),
-            ],
-            cwd=repo,
-        )
+        regenerate_srcinfo(path)
         subject = f"bump({package}): {entry['upstream_version']}"
-        run(["git", "commit", "-m", subject], cwd=repo)
+        commit_bump(repo, path, subject)
 
     print("\nDone. Publish with: python3 scripts/publish-aur.py")
 
