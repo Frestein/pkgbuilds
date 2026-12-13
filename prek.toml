@@ -53,3 +53,20 @@ language = "system"
 stages = ["pre-commit"]
 pass_filenames = false
 always_run = true
+
+[[repos.hooks]]
+id = "check-packages"
+name = "Check package metadata"
+entry = "python3 scripts/check-packages.py"
+language = "system"
+stages = ["pre-commit"]
+pass_filenames = false
+always_run = true
+
+[[repos.hooks]]
+id = "check-srcinfo"
+name = "Check .SRCINFO freshness"
+entry = "python3 scripts/check-packages.py --srcinfo"
+language = "system"
+stages = ["pre-commit"]
+files = "^pkgs/"

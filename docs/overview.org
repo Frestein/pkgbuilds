@@ -6,7 +6,8 @@
 - =pkgs/<pkg>/= — one directory per package: =PKGBUILD=, =.SRCINFO=,
   package-local files and optional =.nvchecker.toml=.
 - =docs/= — documentation for the workflows and conventions.
-- =scripts/= — =bump-pkgver.py= and =publish-aur.py=, invoked by path.
+- =scripts/= — maintenance helpers invoked by path: =bump-pkgver.py=,
+  =publish-aur.py=, =check-packages.py= and =check-commit-body.py=.
 - =prek.toml= — generated Git hooks; see
   [[file:tooling.org][tooling.org]].
 - =.gitattributes= — marks the literate Org sources and generated files.

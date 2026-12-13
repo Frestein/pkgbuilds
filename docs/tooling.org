@@ -111,9 +111,24 @@ language = "system"
 stages = ["pre-commit"]
 pass_filenames = false
 always_run = true
-#+end_src
 
-* Regenerating
+[[repos.hooks]]
+id = "check-packages"
+name = "Check package metadata"
+entry = "python3 scripts/check-packages.py"
+language = "system"
+stages = ["pre-commit"]
+pass_filenames = false
+always_run = true
+
+[[repos.hooks]]
+id = "check-srcinfo"
+name = "Check .SRCINFO freshness"
+entry = "python3 scripts/check-packages.py --srcinfo"
+language = "system"
+stages = ["pre-commit"]
+files = "^pkgs/"
+#+end_src
 
 Tangle this file from the repository root:
 
@@ -124,5 +139,7 @@ emacs --batch -Q --eval "(progn (require 'org) (setq org-confirm-babel-evaluate 
 Install and update the hooks with =prek install= and =prek update=. The
 =commit-msg= hook runs
 [[file:../scripts/check-commit-body.py][scripts/check-commit-body.py]]; the =pre-commit= stage runs generic file checks
-and the regression tests in =scripts/tests/=. =prek.toml= is
-=linguist-generated=; keep that attribute.
+and the regression tests in =scripts/tests/=. The =check-packages= hook
+verifies package lists, canonical scopes and nvchecker metadata. The
+=check-srcinfo= hook regenerates =.SRCINFO= for changed packages from the
+index. =prek.toml= is =linguist-generated=; keep that attribute.
