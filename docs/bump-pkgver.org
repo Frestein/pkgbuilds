@@ -22,9 +22,9 @@ need coordinated manual updates:
 - =telegram-tdlib= is bumped one upstream version at a time because its
   =source= pins a commit hash and =telega.el= cannot handle version jumps or
   downgrades. See [[file:overview.org][overview.org]].
-- =firefox-tridactyl-native-bin= tracks the extension version in =pkgver= and
-  the native host version in =_nativever=. See
-  [[file:overview.org][overview.org]] for the manual procedure.
+- =firefox-tridactyl-native= and =firefox-tridactyl-native-bin= track the
+  extension version in =pkgver= and the native host version in =_nativever=.
+  See [[file:overview.org][overview.org]] for the manual procedure.
 
 * Workflow
 

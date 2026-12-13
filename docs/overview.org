@@ -32,11 +32,12 @@ the per-package git repositories; use the git repository for verification.
 [[file:../scripts/bump-pkgver.py][bump-pkgver.py]] uses per-package
 =.nvchecker.toml= files with =pkgctl version check= and =pkgctl version
 upgrade=. It skips VCS packages (those defining =pkgver()=) and the manual
-packages =telegram-tdlib= and =firefox-tridactyl-native-bin=. Both modes
-require a clean working tree and abort on version-check failures. Upgrades
-produce one =bump(<pkg>): <version>= commit per package with an empty body.
-The bump script does not use =nvtake=; the manual =telegram-tdlib= procedure
-does. Always run =--dry-run= first. See
+packages =telegram-tdlib=, =firefox-tridactyl-native= and
+=firefox-tridactyl-native-bin=. Both modes require a clean working tree and
+abort on version-check failures. Upgrades produce one
+=bump(<pkg>): <version>= commit per package with an empty body. The bump
+script does not use =nvtake=; the manual =telegram-tdlib= procedure does.
+Always run =--dry-run= first. See
 [[file:bump-pkgver.org][bump-pkgver.org]].
 
 ** Publishing
@@ -82,25 +83,25 @@ When nvchecker is ahead by several versions, take the exact version string
 with =nvtake=, including any =v= prefix. Never install =telegram-tdlib= while
 building or verifying it; the user installs the needed version personally.
 
-** firefox-tridactyl-native-bin
+** firefox-tridactyl-native and firefox-tridactyl-native-bin
 
-=pkgver= tracks extension releases from =tridactyl/tridactyl=; =_nativever=
-tracks the native host from =tridactyl/native_messenger=. The nvchecker
-config only reports extension versions, so an automatic bump would leave
-=_nativever= stale. The package is therefore in =MANUAL_PACKAGES=.
+Both packages track extension releases from =tridactyl/tridactyl= in
+=pkgver= and the native host from =tridactyl/native_messenger= in
+=_nativever=. The source package builds the host with Nim; the =-bin=
+package installs the prebuilt binary. nvchecker only reports extension
+versions, so an automatic bump would leave =_nativever= stale. Both packages
+are therefore in =MANUAL_PACKAGES=.
 
-To bump it:
+To bump either package:
 
-1. Run =pkgctl version check pkgs/firefox-tridactyl-native-bin= and note the
-   upstream extension version.
-2. Run =pkgs/firefox-tridactyl-native-bin/check-native-version <version>= to
-   get the matching native host version.
+1. Run =pkgctl version check pkgs/<pkg>= and note the upstream extension
+   version.
+2. Run =pkgs/<pkg>/check-native-version <version>= to get the matching
+   native host version.
 3. Set =_nativever= in =PKGBUILD=, then run
-   =pkgctl version upgrade pkgs/firefox-tridactyl-native-bin=. It updates
-   =pkgver=, resets =pkgrel= and downloads the native host files to refresh
-   checksums.
-4. Regenerate =.SRCINFO= and commit as
-   =bump(firefox-tridactyl-native-bin): <version>=.
+   =pkgctl version upgrade pkgs/<pkg>=. It updates =pkgver=, resets =pkgrel=
+   and downloads the native host files to refresh checksums.
+4. Regenerate =.SRCINFO= and commit as =bump(<pkg>): <version>=.
 
 ** lem and lem-nightly
 
