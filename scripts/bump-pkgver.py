@@ -12,7 +12,10 @@ import tempfile
 from pathlib import Path
 
 PKGS_DIR = "pkgs"
-MANUAL_PACKAGES = {"telegram-tdlib"}
+MANUAL_PACKAGES = {
+    "telegram-tdlib",
+    "firefox-tridactyl-native-bin",
+}
 PKGVER_FUNC = re.compile(r"^pkgver\(\)", re.MULTILINE)
 
 

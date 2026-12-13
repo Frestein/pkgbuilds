@@ -16,10 +16,15 @@ these files: =pkgctl= reads the token from
 
 VCS packages define a =pkgver()= function and are skipped: their static
 =pkgver= is only a starting value, and committing a version bump for them
-would fight the dynamic version. =telegram-tdlib= is also skipped: it is
-bumped manually, one upstream version at a time, because its =source= pins a
-commit hash and =telega.el= cannot handle version jumps or downgrades. See
-[[file:../AGENTS.md][AGENTS.md]].
+would fight the dynamic version. Two packages are also skipped because they
+need coordinated manual updates:
+
+- =telegram-tdlib= is bumped one upstream version at a time because its
+  =source= pins a commit hash and =telega.el= cannot handle version jumps or
+  downgrades. See [[file:overview.org][overview.org]].
+- =firefox-tridactyl-native-bin= tracks the extension version in =pkgver= and
+  the native host version in =_nativever=. See
+  [[file:overview.org][overview.org]] for the manual procedure.
 
 * Workflow
 

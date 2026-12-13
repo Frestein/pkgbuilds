@@ -80,6 +80,26 @@ When nvchecker is ahead by several versions, take the exact version string
 with =nvtake=, including any =v= prefix. Never install =telegram-tdlib= while
 building or verifying it; the user installs the needed version personally.
 
+** firefox-tridactyl-native-bin
+
+=pkgver= tracks extension releases from =tridactyl/tridactyl=; =_nativever=
+tracks the native host from =tridactyl/native_messenger=. The nvchecker
+config only reports extension versions, so an automatic bump would leave
+=_nativever= stale. The package is therefore in =MANUAL_PACKAGES=.
+
+To bump it:
+
+1. Run =pkgctl version check pkgs/firefox-tridactyl-native-bin= and note the
+   upstream extension version.
+2. Run =pkgs/firefox-tridactyl-native-bin/check-native-version <version>= to
+   get the matching native host version.
+3. Set =_nativever= in =PKGBUILD=, then run
+   =pkgctl version upgrade pkgs/firefox-tridactyl-native-bin=. It updates
+   =pkgver=, resets =pkgrel= and downloads the native host files to refresh
+   checksums.
+4. Regenerate =.SRCINFO= and commit as
+   =bump(firefox-tridactyl-native-bin): <version>=.
+
 ** lem and lem-nightly
 
 The unqualified name =lem= belongs to the ncurses frontend, the default in

@@ -89,6 +89,9 @@ class CleanWorktreeTests(GitRepoTestCase):
 
 
 class VersionCheckTests(unittest.TestCase):
+    def test_tridactyl_native_is_bumped_manually(self) -> None:
+        self.assertIn("firefox-tridactyl-native-bin", bump_pkgver.MANUAL_PACKAGES)
+
     def test_failures_are_reported_and_abort(self) -> None:
         entries = [
             {

@@ -74,6 +74,11 @@ unscoped subject or a different scope aborts the publish. The
 =type(scope)!= form is supported and the =!= is preserved. Deletion-only
 commits are considered when selecting the message.
 
+A package whose AUR content already matches =HEAD= is skipped before message
+validation. Do not create empty or cosmetic commits just to give such a
+package a scoped message; the next real change must be committed with the
+package scope.
+
 * Chroot verification
 
 Devtools' =pkgctl build= builds in a clean chroot, but it bind-mounts the
