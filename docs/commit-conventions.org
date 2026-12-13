@@ -55,5 +55,6 @@ For AUR-bound changes:
 
 The canonical scopes and the generated commit hooks live in
 [[file:tooling.org][docs/tooling.org]]. Edit that Org file, not the generated
-=prek.toml=. The local hooks check commit message width and run the regression
-tests in =scripts/tests/= in the =commit-msg= stage.
+=prek.toml=. The =commit-msg= hook checks commit message width; the
+=pre-commit= stage runs generic file checks and the regression tests in
+=scripts/tests/=.

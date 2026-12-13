@@ -1,6 +1,6 @@
 # Generated from docs/tooling.org - do not edit directly.
 
-default_install_hook_types = ["commit-msg"]
+default_install_hook_types = ["pre-commit", "commit-msg"]
 
 [[repos]]
 repo = "https://github.com/compilerla/conventional-pre-commit"
@@ -10,6 +10,30 @@ rev = "v4.5.0"
 id = "conventional-pre-commit"
 stages = ["commit-msg"]
 args = ["--scopes=antifennel,antifennel-git,antifennel-lua54,antifennel-lua55,firefox-tridactyl-native-bin,lem,lem-nightly,lem-sdl2,lem-sdl3-nightly,lem-webview-nightly,nvchecker,pam-fde-boot-pw-git,rassumfrassum,rassumfrassum-git,tclint,tclint-git,telegram-tdlib,tgs2png-git", "build", "bump", "chore", "ci", "docs", "feat", "fix", "init", "perf", "refactor", "revert", "style", "test"]
+
+[[repos]]
+repo = "https://github.com/pre-commit/pre-commit-hooks"
+rev = "v5.0.0"
+
+[[repos.hooks]]
+id = "trailing-whitespace"
+stages = ["pre-commit"]
+
+[[repos.hooks]]
+id = "end-of-file-fixer"
+stages = ["pre-commit"]
+
+[[repos.hooks]]
+id = "mixed-line-ending"
+stages = ["pre-commit"]
+
+[[repos.hooks]]
+id = "check-toml"
+stages = ["pre-commit"]
+
+[[repos.hooks]]
+id = "check-merge-conflict"
+stages = ["pre-commit"]
 
 [[repos]]
 repo = "local"
@@ -22,10 +46,10 @@ language = "system"
 stages = ["commit-msg"]
 
 [[repos.hooks]]
-id = "check-commit-body-tests"
-name = "Test commit body checker"
+id = "python-tests"
+name = "Run Python tests"
 entry = "python3 -m unittest discover -s scripts/tests -p 'test_*.py'"
 language = "system"
-stages = ["commit-msg"]
+stages = ["pre-commit"]
 pass_filenames = false
 always_run = true
