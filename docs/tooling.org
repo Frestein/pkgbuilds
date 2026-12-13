@@ -16,6 +16,7 @@ scopes = [
   "antifennel-git",
   "antifennel-lua54",
   "antifennel-lua55",
+  "firefox-tridactyl-native",
   "firefox-tridactyl-native-bin",
   "lem",
   "lem-nightly",
