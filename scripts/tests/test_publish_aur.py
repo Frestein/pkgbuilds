@@ -126,6 +126,67 @@ class CommittedTreeTests(GitRepoTestCase):
         )
 
 
+class CommitMessageTests(GitRepoTestCase):
+    def test_strips_scope_and_preserves_body(self) -> None:
+        self.write("pkgs/demo/PKGBUILD", "pkgname=demo\n")
+        self.commit_all(
+            "fix(demo): adjust build",
+            "First paragraph.\n\nSecond paragraph.",
+        )
+
+        self.assertEqual(
+            publish_aur.commit_message(self.repo, "demo"),
+            ("fix: adjust build", "First paragraph.\n\nSecond paragraph."),
+        )
+
+    def test_breaking_change_marker_is_preserved(self) -> None:
+        self.write("pkgs/demo/PKGBUILD", "pkgname=demo\n")
+        self.commit_all("fix(demo)!: drop legacy")
+
+        self.assertEqual(
+            publish_aur.commit_message(self.repo, "demo"),
+            ("fix!: drop legacy", ""),
+        )
+
+    def test_unscoped_commit_is_rejected(self) -> None:
+        self.write("pkgs/demo/PKGBUILD", "pkgname=demo\n")
+        self.commit_all("refactor: move packages")
+
+        with (
+            contextlib.redirect_stderr(io.StringIO()) as stderr,
+            self.assertRaises(SystemExit) as raised,
+        ):
+            publish_aur.commit_message(self.repo, "demo")
+
+        self.assertEqual(raised.exception.code, 1)
+        self.assertIn("not scoped", stderr.getvalue())
+
+    def test_wrong_scope_is_rejected(self) -> None:
+        self.write("pkgs/demo/PKGBUILD", "pkgname=demo\n")
+        self.commit_all("fix(other): adjust build")
+
+        with (
+            contextlib.redirect_stderr(io.StringIO()) as stderr,
+            self.assertRaises(SystemExit) as raised,
+        ):
+            publish_aur.commit_message(self.repo, "demo")
+
+        self.assertEqual(raised.exception.code, 1)
+        self.assertIn("scope 'other'", stderr.getvalue())
+
+    def test_deletion_only_commit_is_used(self) -> None:
+        self.write("pkgs/demo/PKGBUILD", "pkgname=demo\n")
+        self.write("pkgs/demo/obsolete.install", "obsolete\n")
+        self.commit_all("init(demo): 1.0")
+        (self.repo / "pkgs/demo/obsolete.install").unlink()
+        self.commit_all("fix(demo): remove obsolete install script")
+
+        self.assertEqual(
+            publish_aur.commit_message(self.repo, "demo"),
+            ("fix: remove obsolete install script", ""),
+        )
+
+
 class PublishDryRunTests(GitRepoTestCase):
     def test_dry_run_never_commits_or_pushes(self) -> None:
         clone = self.root / "clone"

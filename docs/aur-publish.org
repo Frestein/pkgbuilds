@@ -46,7 +46,8 @@ Only packages maintained by =Frestein= are published:
 4. Regenerate =.SRCINFO= with =makepkg --printsrcinfo=.
 5. Skip the package if nothing changed. Otherwise commit with a message
    derived from the last commit touching the package directory, then push
-   to =master=.
+   to =master=. The last commit must carry the exact package scope; an
+   unscoped subject or a different scope aborts the publish.
 
 Pushes are fast-forward only. The script refuses to publish if the AUR clone
 is dirty or if the remote =master= moved since the clone; it never uses
@@ -67,8 +68,11 @@ init(new-package): 1.0
 The script strips the scope from the subject, so the AUR commit reads
 =bump: 1.8.70=, =fix: unversion provides= and so on. The body is copied
 verbatim, so write it with AUR publication in mind. Use =init(<pkg>):= for
-new packages; the old =pkg(<pkg>):= form is no longer used. Commits whose
-scope is not a package name are skipped.
+new packages; the old =pkg(<pkg>):= form is no longer used. The last commit
+touching the package directory must have the exact package scope. An
+unscoped subject or a different scope aborts the publish. The
+=type(scope)!= form is supported and the =!= is preserved. Deletion-only
+commits are considered when selecting the message.
 
 * Chroot verification
 

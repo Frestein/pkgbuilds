@@ -33,7 +33,7 @@ PACKAGES = (
 
 TEMP_ROOT = Path("/tmp/aur")
 PKGS_DIR = "pkgs"
-SCOPE_RE = re.compile(r"^([A-Za-z][A-Za-z0-9._-]*)\(([^)]+)\):\s?(.*)$")
+SCOPE_RE = re.compile(r"^([A-Za-z][A-Za-z0-9._-]*)\(([^)]+)\)(!)?:\s?(.*)$")
 
 
 def fail(message: str) -> None:
@@ -101,12 +101,13 @@ def export_committed_tree(repo: Path, package: str, destination: Path) -> None:
         fail(f"{package}: failed to unpack committed files: {error}")
 
 
-def commit_message(repo: Path, package: str) -> tuple[str, str] | None:
+def commit_message(repo: Path, package: str) -> tuple[str, str]:
+    """Return the AUR subject and body from the last package commit."""
     log = run(
         [
             "git",
             "log",
-            "--diff-filter=AM",
+            "--diff-filter=AMD",
             "-1",
             "--format=%B",
             "--",
@@ -122,16 +123,12 @@ def commit_message(repo: Path, package: str) -> tuple[str, str] | None:
     subject = lines[0]
     body = "\n".join(lines[1:]).strip("\n")
     match = SCOPE_RE.match(subject)
-    if match:
-        scope = match.group(2)
-        if scope != package:
-            print(
-                f"warning: {package}: last commit has scope {scope!r}, skipped",
-                file=sys.stderr,
-            )
-            return None
-        subject = f"{match.group(1)}: {match.group(3)}"
-    return subject, body
+    if match is None:
+        fail(f"{package}: last commit is not scoped: {subject!r}")
+    kind, scope, breaking, description = match.groups()
+    if scope != package:
+        fail(f"{package}: last commit has scope {scope!r}")
+    return f"{kind}{breaking or ''}: {description}", body
 
 
 def publish_package(repo: Path, package: str, dry_run: bool) -> None:
@@ -199,10 +196,7 @@ def publish_package(repo: Path, package: str, dry_run: bool) -> None:
             print("  no changes, skipped")
             return
 
-        message = commit_message(repo, package)
-        if message is None:
-            return
-        subject, body = message
+        subject, body = commit_message(repo, package)
 
         print(f"  {subject}")
         print(
