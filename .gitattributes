@@ -1,2 +1,3 @@
 docs/tooling.org linguist-detectable=true
 prek.toml linguist-generated=true
+pkgs/*/.SRCINFO linguist-generated=true
