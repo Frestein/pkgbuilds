@@ -17,10 +17,11 @@ type: description
 - When present, a scope is a single component name without a slash:
   =nvchecker=, =telegram-tdlib=, =tclint-git=.
 - The description is lowercase and has no trailing period.
-- Keep the subject within 50 characters when possible; 72 is the hard limit.
+- Keep the subject within 50 characters when possible; 72 is the hard limit
+  enforced by the =commit-msg= hook.
 - Separate the subject from the body with a blank line.
 - Wrap the body at 72 characters. A line that is only a URL may exceed the
-  limit.
+  limit. The hook enforces both the subject and body limits.
 - Wrap code identifiers in backticks in the subject.
 
 * Types
@@ -54,5 +55,5 @@ For AUR-bound changes:
 
 The canonical scopes and the generated commit hooks live in
 [[file:tooling.org][docs/tooling.org]]. Edit that Org file, not the generated
-=prek.toml=. The local hooks check commit body width and run the regression
+=prek.toml=. The local hooks check commit message width and run the regression
 tests in =scripts/tests/= in the =commit-msg= stage.

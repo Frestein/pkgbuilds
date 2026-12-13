@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that commit message body lines stay within 72 characters.
+"""Check that commit message subject and body lines stay within 72 characters.
 
 Git calls commit-msg hooks with the raw editor buffer. With `--verbose` it
 contains the diff below the scissors line, and status comments may be present.
@@ -63,7 +63,7 @@ def find_scissors(lines: list[str], prefix: str | None) -> tuple[list[str], str 
 def check_message(
     text: str, comment: str | None = DEFAULT_COMMENT
 ) -> list[tuple[int, int]]:
-    """Return (line number, width) for body lines over MAX_WIDTH."""
+    """Return (line number, width) for subject/body lines over MAX_WIDTH."""
     lines, prefix = find_scissors(text.splitlines(), comment)
     prefixes = tuple(COMMENT_CANDIDATES) if prefix is None else (prefix,)
 
@@ -79,6 +79,10 @@ def check_message(
         return []
 
     violations = []
+    subject_number, subject = kept[0]
+    if len(subject) > MAX_WIDTH:
+        violations.append((subject_number, len(subject)))
+
     for number, line in kept[1:]:
         if URL_LINE.match(line):
             continue
@@ -96,7 +100,7 @@ def main() -> int:
     bad = check_message(text, configured_comment_prefix())
     for number, length in bad:
         print(
-            f"commit body line {number} is {length} chars (max {MAX_WIDTH})",
+            f"commit message line {number} is {length} chars (max {MAX_WIDTH})",
             file=sys.stderr,
         )
     return 1 if bad else 0

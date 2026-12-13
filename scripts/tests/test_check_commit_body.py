@@ -52,15 +52,27 @@ class CheckMessageTests(unittest.TestCase):
         self.assertEqual(check_message(text), [])
 
     def test_url_subject_does_not_hide_body(self) -> None:
-        text = f"https://example.com/{LONG_LINE}\n\n{LONG_LINE}\n"
+        text = f"https://example.com/\n\n{LONG_LINE}\n"
         self.assertEqual(check_message(text), [(3, 73)])
+
+    def test_long_url_subject_is_checked(self) -> None:
+        url = f"https://example.com/{LONG_LINE}"
+        text = f"{url}\n\nshort\n"
+        self.assertEqual(check_message(text), [(1, len(url))])
 
     def test_trailing_whitespace_does_not_count_toward_width(self) -> None:
         text = f"subject\n\n{FULL_LINE}   \n"
         self.assertEqual(check_message(text), [])
 
-    def test_subject_width_is_not_checked(self) -> None:
-        self.assertEqual(check_message(f"{LONG_LINE}\n\nshort\n"), [])
+    def test_subject_width_is_checked(self) -> None:
+        self.assertEqual(check_message(f"{LONG_LINE}\n\nshort\n"), [(1, 73)])
+
+    def test_full_width_subject_passes(self) -> None:
+        self.assertEqual(check_message(f"{FULL_LINE}\n\nshort\n"), [])
+
+    def test_subject_line_number_after_comments(self) -> None:
+        text = f"# comment\n{LONG_LINE}\n\nshort\n"
+        self.assertEqual(check_message(text), [(2, 73)])
 
     def test_custom_comment_char(self) -> None:
         text = f"subject\n\n; comment\n{LONG_LINE}\n"
