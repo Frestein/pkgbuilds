@@ -199,11 +199,11 @@ class PublishDryRunTests(GitRepoTestCase):
         with (
             contextlib.redirect_stdout(io.StringIO()),
             mock.patch.object(publish_aur, "TEMP_ROOT", aur_root),
-            mock.patch.object(publish_aur, "ensure_clean_worktree"),
+            mock.patch.object(publish_aur, "ensure_clean_worktree") as ensure_clean,
             mock.patch.object(
                 publish_aur, "tracked_files", return_value={Path("PKGBUILD")}
             ),
-            mock.patch.object(publish_aur, "export_committed_tree"),
+            mock.patch.object(publish_aur, "export_committed_tree") as export_tree,
             mock.patch.object(
                 publish_aur, "commit_message", return_value=("fix: test", "")
             ),
@@ -218,6 +218,8 @@ class PublishDryRunTests(GitRepoTestCase):
         commands += [call.args[0] for call in subprocess_run.call_args_list]
         self.assertFalse(any(command[:2] == ["git", "commit"] for command in commands))
         self.assertFalse(any(command[:2] == ["git", "push"] for command in commands))
+        ensure_clean.assert_called_once_with(self.repo)
+        export_tree.assert_called_once_with(self.repo, "demo", clone)
 
 
 if __name__ == "__main__":
