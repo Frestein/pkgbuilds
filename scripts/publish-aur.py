@@ -2,10 +2,12 @@
 """Publish pkgbuilds package directories to their AUR repositories."""
 
 import argparse
+import io
 import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 from pathlib import Path
 
@@ -56,12 +58,47 @@ def run(
     return result
 
 
+def ensure_clean_worktree(repo: Path) -> None:
+    """Abort when the source repository has uncommitted or untracked files."""
+    status = run(
+        ["git", "status", "--porcelain", "--untracked-files=normal"],
+        cwd=repo,
+        capture=True,
+    ).stdout.rstrip()
+    if status:
+        print(status, file=sys.stderr)
+        fail("working tree is not clean; commit or stash changes before publishing")
+
+
 def tracked_files(repo: Path, package: str) -> set[Path]:
+    """Return the package files recorded in HEAD, independent of the index."""
     prefix = f"{PKGS_DIR}/{package}"
     output = run(
-        ["git", "ls-files", "-z", "--", f"{prefix}/"], cwd=repo, capture=True
+        ["git", "ls-tree", "-r", "-z", "--name-only", "HEAD", "--", f"{prefix}/"],
+        cwd=repo,
+        capture=True,
     ).stdout
     return {Path(name).relative_to(prefix) for name in output.split("\0") if name}
+
+
+def export_committed_tree(repo: Path, package: str, destination: Path) -> None:
+    """Extract the package tree from HEAD into DESTINATION."""
+    tree = f"HEAD:{PKGS_DIR}/{package}"
+    result = subprocess.run(
+        ["git", "archive", "--format=tar", tree],
+        cwd=repo,
+        check=False,
+        capture_output=True,
+    )
+    if result.returncode != 0:
+        if result.stderr:
+            print(result.stderr.decode(errors="replace").rstrip(), file=sys.stderr)
+        fail(f"{package}: failed to export {tree}")
+    try:
+        with tarfile.open(fileobj=io.BytesIO(result.stdout), mode="r:") as archive:
+            archive.extractall(destination, filter="data")
+    except (OSError, tarfile.TarError) as error:
+        fail(f"{package}: failed to unpack committed files: {error}")
 
 
 def commit_message(repo: Path, package: str) -> tuple[str, str] | None:
@@ -98,6 +135,11 @@ def commit_message(repo: Path, package: str) -> tuple[str, str] | None:
 
 
 def publish_package(repo: Path, package: str, dry_run: bool) -> None:
+    ensure_clean_worktree(repo)
+    desired = tracked_files(repo, package)
+    if not desired:
+        fail(f"{package}: no files committed under {PKGS_DIR}/{package}/")
+
     TEMP_ROOT.mkdir(parents=True, exist_ok=True)
     clone = Path(tempfile.mkdtemp(prefix=f"{package}.", dir=TEMP_ROOT))
     try:
@@ -138,17 +180,13 @@ def publish_package(repo: Path, package: str, dry_run: bool) -> None:
         if base_head is None:
             print("  initial publish (empty AUR repository)")
 
-        desired = tracked_files(repo, package)
         for tracked in run(
             ["git", "ls-files", "-z"], cwd=clone, capture=True
         ).stdout.split("\0"):
             if tracked and Path(tracked) not in desired:
                 (clone / tracked).unlink(missing_ok=True)
 
-        for relative in sorted(desired):
-            destination = clone / relative
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(repo / PKGS_DIR / package / relative, destination)
+        export_committed_tree(repo, package, clone)
 
         with (clone / ".SRCINFO").open("w") as srcinfo:
             run(["makepkg", "--printsrcinfo"], cwd=clone, capture=False, stdout=srcinfo)

@@ -17,7 +17,9 @@ python3 scripts/publish-aur.py --pkg tclint-git   # publish one package
 #+end_src
 
 The =--dry-run= mode creates temporary clones and shows the pending commits,
-but never commits or pushes. Always inspect it before a real run.
+but never commits or pushes. Both modes require a clean source working tree:
+package files are read from =HEAD=, never from the index or working tree.
+Always inspect the dry run before a real run.
 
 * Packages
 
@@ -38,8 +40,9 @@ Only packages maintained by =Frestein= are published:
    the end.
 2. Fetch over HTTPS from =https://aur.archlinux.org/<pkg>.git=, set the push
    URL to =ssh://aur@aur.archlinux.org/<pkg>.git=.
-3. Copy only files tracked by =git ls-files pkgs/<pkg>/=. Files present in
-   AUR but absent here are removed.
+3. Export the files committed in =HEAD= under =pkgs/<pkg>/= into the clone.
+   The index and working tree are never used. Files present in AUR but absent
+   from =HEAD= are removed.
 4. Regenerate =.SRCINFO= with =makepkg --printsrcinfo=.
 5. Skip the package if nothing changed. Otherwise commit with a message
    derived from the last commit touching the package directory, then push

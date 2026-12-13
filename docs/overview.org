@@ -37,14 +37,14 @@ first. See [[file:bump-pkgver.org][bump-pkgver.org]].
 
 ** Publishing
 
-[[file:../scripts/publish-aur.py][publish-aur.py]] copies the tracked files
-of =pkgs/<pkg>/= into a temporary clone under =/tmp/aur=, regenerates
-=.SRCINFO=, takes the AUR message from the last scoped commit touching the
-package directory and pushes to =master=. An empty AUR repository is
-supported: the first publish creates =master=. Always run =--dry-run= first.
-After publishing, verify with =git ls-remote= and by comparing the AUR
-repository with =git archive HEAD pkgs/<pkg>/=. See
-[[file:aur-publish.org][aur-publish.org]].
+[[file:../scripts/publish-aur.py][publish-aur.py]] copies the files committed
+in =HEAD= for =pkgs/<pkg>/= into a temporary clone under =/tmp/aur=,
+regenerates =.SRCINFO=, takes the AUR message from the last scoped commit
+touching the package directory and pushes to =master=. The source working tree
+must be clean. An empty AUR repository is supported: the first publish creates
+=master=. Always run =--dry-run= first. After publishing, verify with
+=git ls-remote= and by comparing the AUR repository with
+=git archive HEAD pkgs/<pkg>/=. See [[file:aur-publish.org][aur-publish.org]].
 
 ** Commit messages
 
