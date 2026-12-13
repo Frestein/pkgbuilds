@@ -130,16 +130,15 @@ stages = ["pre-commit"]
 files = "^pkgs/"
 #+end_src
 
-Tangle this file from the repository root:
-
-#+begin_src sh :eval no
-emacs --batch -Q --eval "(progn (require 'org) (setq org-confirm-babel-evaluate nil) (org-babel-tangle-file \"docs/tooling.org\"))"
-#+end_src
+Tangle this file with =M-x org-babel-tangle-file= from the repository root.
+When driving Emacs from a shell, use =emacsclient= rather than
+=emacs --batch=.
 
 Install and update the hooks with =prek install= and =prek update=. The
 =commit-msg= hook runs
 [[file:../scripts/check-commit-body.py][scripts/check-commit-body.py]]; the =pre-commit= stage runs generic file checks
 and the regression tests in =scripts/tests/=. The =check-packages= hook
 verifies package lists, canonical scopes and nvchecker metadata. The
-=check-srcinfo= hook regenerates =.SRCINFO= for changed packages from the
-index. =prek.toml= is =linguist-generated=; keep that attribute.
+=check-srcinfo= hook verifies that changed packages have current =.SRCINFO=
+files by regenerating them from the index in a temporary directory.
+=prek.toml= is =linguist-generated=; keep that attribute.

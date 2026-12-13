@@ -20,8 +20,8 @@ type: description
 - Keep the subject within 50 characters when possible; 72 is the hard limit
   enforced by the =commit-msg= hook.
 - Separate the subject from the body with a blank line.
-- Wrap the body at 72 characters. A line that is only a URL may exceed the
-  limit. The hook enforces both the subject and body limits.
+- Wrap the body at 72 characters. A body line that is only a URL may exceed
+  the limit. The hook enforces both the subject and body limits.
 - Wrap code identifiers in backticks in the subject.
 
 * Types
@@ -48,7 +48,7 @@ For AUR-bound changes:
 
 - One package per commit. Do not combine several packages in one commit.
 - =telegram-tdlib= is bumped by exactly one upstream version at a time; see
-  [[file:../AGENTS.md][AGENTS.md]].
+  [[file:overview.org][overview.org]].
 - Non-package scopes such as =nvchecker= are ignored by the publisher.
 
 * Tooling

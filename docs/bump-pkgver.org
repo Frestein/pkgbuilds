@@ -36,7 +36,7 @@ need coordinated manual updates:
    - commits =bump(<pkg>): <version>= with an empty body, including only
      that package's =PKGBUILD= and =.SRCINFO=.
 3. Publish the commits with
-   [[file:aur-publish.org][publish-aur.py]].
+   [[file:aur-publish.org][aur-publish.org]].
 
 Both modes require a clean working tree. The script aborts before making any
 changes if =pkgctl version check= reports a failure. A =.SRCINFO= is replaced

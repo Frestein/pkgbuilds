@@ -6,7 +6,8 @@ maintained package directories from this repository to their AUR git
 repositories. Package directories live under =pkgs/=; the repository stays the
 only place where PKGBUILDs are edited, and AUR repositories are publish
 targets, not a second source of truth. Version bumps are prepared first by
-[[file:bump-pkgver.org][bump-pkgver.py]]; this script only publishes committed files.
+[[file:bump-pkgver.org][bump-pkgver.org]]; this script only publishes committed
+files.
 
 * Usage
 
@@ -23,7 +24,7 @@ Always inspect the dry run before a real run.
 
 * Packages
 
-Only packages maintained by =Frestein= are published:
+The following packages are published:
 
 - antifennel, antifennel-git, antifennel-lua54, antifennel-lua55
 - firefox-tridactyl-native-bin

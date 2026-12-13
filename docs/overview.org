@@ -5,7 +5,7 @@
 
 - =pkgs/<pkg>/= — one directory per package: =PKGBUILD=, =.SRCINFO=,
   package-local files and optional =.nvchecker.toml=.
-- =docs/= — documentation for the workflows and conventions.
+- =docs/= — documentation for the workflows, conventions and formatting.
 - =scripts/= — maintenance helpers invoked by path: =bump-pkgver.py=,
   =publish-aur.py=, =check-packages.py= and =check-commit-body.py=.
 - =prek.toml= — generated Git hooks; see
@@ -31,11 +31,13 @@ the per-package git repositories; use the git repository for verification.
 
 [[file:../scripts/bump-pkgver.py][bump-pkgver.py]] uses per-package
 =.nvchecker.toml= files with =pkgctl version check= and =pkgctl version
-upgrade=. It skips VCS packages (those defining =pkgver()=) and
-=telegram-tdlib=. Both modes require a clean working tree and abort on
-version-check failures. Upgrades produce one =bump(<pkg>): <version>= commit
-per package with an empty body. There is no =nvtake= step. Always run
-=--dry-run= first. See [[file:bump-pkgver.org][bump-pkgver.org]].
+upgrade=. It skips VCS packages (those defining =pkgver()=) and the manual
+packages =telegram-tdlib= and =firefox-tridactyl-native-bin=. Both modes
+require a clean working tree and abort on version-check failures. Upgrades
+produce one =bump(<pkg>): <version>= commit per package with an empty body.
+The bump script does not use =nvtake=; the manual =telegram-tdlib= procedure
+does. Always run =--dry-run= first. See
+[[file:bump-pkgver.org][bump-pkgver.org]].
 
 ** Publishing
 

@@ -6,6 +6,8 @@ for layout, workflows and package-specific rules; read it before working here.
 Commit conventions: `docs/commit-conventions.org`.
 Version bumps: `docs/bump-pkgver.org` / `scripts/bump-pkgver.py`.
 Publishing: `docs/aur-publish.org` / `scripts/publish-aur.py`.
+Tooling: `docs/tooling.org` / `scripts/check-packages.py`.
+Formatting: `docs/formatting.org`.
 
 ## Agent rules
 
