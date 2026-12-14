@@ -18,6 +18,7 @@ rev = "v5.0.0"
 [[repos.hooks]]
 id = "trailing-whitespace"
 stages = ["pre-commit"]
+exclude = "\\.patch$"
 
 [[repos.hooks]]
 id = "end-of-file-fixer"
