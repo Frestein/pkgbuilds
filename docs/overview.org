@@ -5,7 +5,8 @@
 * Layout
 
 - =pkgs/<pkg>/= — one directory per package: =PKGBUILD=, =.SRCINFO=,
-  package-local files and optional =.nvchecker.toml=.
+  package-local files, optional =.nvchecker.toml= and the licensing files
+  =LICENSE=, =LICENSES/= and =REUSE.toml=.
 - =docs/= — documentation for the workflows, conventions and formatting.
 - =scripts/= — maintenance helpers invoked by path: =bump-pkgver.py=,
   =publish-aur.py=, =check-packages.py= and =check-commit-body.py=.
@@ -73,6 +74,32 @@ directory unless the version is known to stay unchanged.
 The nvchecker keyfile lives at =$XDG_CONFIG_HOME/nvchecker/keyfile.toml=.
 It is never stored in this repository and must not be read or printed by
 scripts or agents.
+
+* Licensing
+
+Two licenses meet in this repository and must not be mixed.
+
+- =license=() in a PKGBUILD describes the packaged software, in SPDX form. It
+  has nothing to do with the license of the packaging files.
+- The repository's own tooling, documentation and configuration are
+  =GPL-3.0-or-later=; see =LICENSE= in the repository root. Never copy that
+  header into package files.
+- Files of the packages we author follow the Arch convention: 0BSD for package
+  sources with REUSE metadata. Each such package carries =LICENSE=,
+  =LICENSES/0BSD.txt= as a symlink to =../LICENSE=, and =REUSE.toml= covering
+  its tracked files.
+- =pkgctl license check= requires the Arch 0BSD text with "Copyright Arch Linux
+  Contributors". A personal copyright line passes =reuse lint= but fails that
+  check, so =reuse lint= is the check used here. Adopting the Arch text is
+  what keeps a package eligible for the official repositories.
+- Adopted packages keep the previous maintainers as =# Contributor:= lines and
+  are not relicensed without their consent.
+- MIT and BSD upstream licenses embed a copyright line and must be installed to
+  =/usr/share/licenses/<pkgname>/=. GPL, Apache and BSL texts come from the
+  =licenses= package.
+
+The general Arch packaging rules, including SPDX identifiers, =pkgrel= and
+license installation, live in the =arch-packaging= skill.
 
 * Package-specific rules
 

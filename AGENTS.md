@@ -10,6 +10,8 @@ Version bumps: `docs/bump-pkgver.org` / `scripts/bump-pkgver.py`.
 Publishing: `docs/aur-publish.org` / `scripts/publish-aur.py`.
 Tooling: `docs/tooling.org` / `scripts/check-packages.py`.
 Formatting: `docs/formatting.org`.
+Licensing: `docs/overview.org`; general Arch rules are in the `arch-packaging`
+skill.
 
 ## Agent rules
 
