@@ -6,6 +6,9 @@
 versions with =pkgctl version check= and applies them with =pkgctl version
 upgrade=. It lives in the repository root and is not deployed as a dotfile.
 
+With =--step=, the script advances each package by at most one upstream
+version per run instead of jumping straight to the latest version.
+
 * Configuration
 
 Each checked package has its own =.nvchecker.toml= next to its =PKGBUILD=.
@@ -17,8 +20,8 @@ these files: =pkgctl= reads the token from
 
 VCS packages define a =pkgver()= function and are skipped: their static
 =pkgver= is only a starting value, and committing a version bump for them
-would fight the dynamic version. Two packages are also skipped because they
-need coordinated manual updates:
+would fight the dynamic version. Three packages are also skipped in the
+normal mode because they need coordinated manual updates:
 
 - =telegram-tdlib= is bumped one upstream version at a time because its
   =source= pins a commit hash and =telega.el= cannot handle version jumps or
@@ -26,6 +29,10 @@ need coordinated manual updates:
 - =firefox-tridactyl-native= and =firefox-tridactyl-native-bin= track the
   extension version in =pkgver= and the native host version in =_nativever=.
   See [[file:overview.org][overview.org]] for the manual procedure.
+
+In =--step= mode these three packages are handled by package-specific
+updaters. Other packages are updated through their =pkgver= (or =_srcver=)
+reference in =source=.
 
 * Workflow
 
@@ -38,6 +45,33 @@ need coordinated manual updates:
      that package's =PKGBUILD= and =.SRCINFO=.
 3. Publish the commits with
    [[file:aur-publish.org][aur-publish.org]].
+
+** Stepping one version at a time
+
+Run =python3 scripts/bump-pkgver.py --step --dry-run= to inspect the next
+single-version bumps, then run without =--dry-run= to apply them. Each
+invocation advances a package by at most one upstream version, so repeat the
+command to catch up with upstream.
+
+The step mode reads the package's nvchecker configuration to find the
+upstream git repository and tag filters. It supports =source = "git"= and
+=source = "github"= with =prefix=, =include_regex= and =exclude_regex=. Tags
+are ordered with =vercmp=, and the selected version is capped at the latest
+version reported by nvchecker. Configurations with other version-rewrite
+options are skipped with a warning.
+
+For regular packages the script sets =pkgver= (or =_srcver= when present),
+resets =pkgrel=1= and refreshes checksums with =updpkgsums=. It also handles
+the three manual packages:
+
+- =telegram-tdlib=: resolves the mirror tag to a commit, verifies that the
+  commit exists in the official TDLib repository and updates the pinned
+  =source= commit;
+- =firefox-tridactyl-native= and =-bin=: resolve the native host version
+  with the package's =check-native-version= script and update =_nativever=.
+
+Downloaded sources are kept in a temporary =SRCDEST= and are not left in
+the package directory.
 
 Both modes require a clean working tree. The script aborts before making any
 changes if =pkgctl version check= reports a failure. A =.SRCINFO= is replaced

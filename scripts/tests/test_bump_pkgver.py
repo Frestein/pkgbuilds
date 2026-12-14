@@ -155,6 +155,93 @@ class VersionCheckTests(unittest.TestCase):
         )
 
 
+class VersionStepTests(unittest.TestCase):
+    def test_parse_version_candidates_filters_and_strips_prefix(self) -> None:
+        config = {
+            "prefix": "v",
+            "include_regex": r"v[0-9.]+",
+            "exclude_regex": r"v1\.9\.0",
+        }
+        output = (
+            "a\trefs/tags/v1.8.0\n"
+            "b\trefs/tags/v1.9.0\n"
+            "c\trefs/tags/v2.0.0\n"
+            "d\trefs/tags/not-a-version\n"
+            "e\trefs/heads/main"
+        )
+
+        self.assertEqual(
+            bump_pkgver.parse_version_candidates(config, output),
+            [
+                bump_pkgver.VersionCandidate("1.8.0", "v1.8.0"),
+                bump_pkgver.VersionCandidate("2.0.0", "v2.0.0"),
+            ],
+        )
+
+    def test_select_next_version_uses_version_order(self) -> None:
+        candidates = [
+            bump_pkgver.VersionCandidate("1.0", "v1.0"),
+            bump_pkgver.VersionCandidate("1.1", "v1.1"),
+            bump_pkgver.VersionCandidate("1.2", "v1.2"),
+        ]
+        compare = lambda left, right: (left > right) - (left < right)
+
+        self.assertEqual(
+            bump_pkgver.select_next_version(candidates, "1.0", "1.2", compare),
+            bump_pkgver.VersionCandidate("1.1", "v1.1"),
+        )
+
+    def test_select_next_version_does_not_pass_latest(self) -> None:
+        candidates = [
+            bump_pkgver.VersionCandidate("1.0", "v1.0"),
+            bump_pkgver.VersionCandidate("1.1", "v1.1"),
+            bump_pkgver.VersionCandidate("1.2", "v1.2"),
+        ]
+        compare = lambda left, right: (left > right) - (left < right)
+
+        self.assertEqual(
+            bump_pkgver.select_next_version(candidates, "1.0", "1.1", compare),
+            bump_pkgver.VersionCandidate("1.1", "v1.1"),
+        )
+
+    def test_select_next_version_returns_none_when_current_is_latest(self) -> None:
+        candidates = [bump_pkgver.VersionCandidate("1.0", "v1.0")]
+        compare = lambda left, right: (left > right) - (left < right)
+
+        self.assertIsNone(
+            bump_pkgver.select_next_version(candidates, "1.0", "1.0", compare)
+        )
+
+
+class PkgbuildVersionTests(unittest.TestCase):
+    def test_set_pkgbuild_version_updates_pkgver_and_resets_pkgrel(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="pkgbuilds-test-") as directory:
+            path = Path(directory)
+            (path / "PKGBUILD").write_text("pkgver=1.0\npkgrel=2\n", encoding="utf-8")
+
+            bump_pkgver.set_pkgbuild_version(path, "1.1")
+
+            self.assertEqual(
+                (path / "PKGBUILD").read_text(encoding="utf-8"),
+                "pkgver=1.1\npkgrel=1\n",
+            )
+
+    def test_set_pkgbuild_version_prefers_srcver(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="pkgbuilds-test-") as directory:
+            path = Path(directory)
+            (path / "PKGBUILD").write_text(
+                "_srcver=1.0-1\npkgver=${_srcver//-/_}\npkgrel=2\n",
+                encoding="utf-8",
+            )
+
+            bump_pkgver.set_pkgbuild_version(path, "1.0-2")
+
+            self.assertEqual(
+                (path / "PKGBUILD").read_text(encoding="utf-8"),
+                "_srcver=1.0-2\npkgver=${_srcver//-/_}\npkgrel=1\n",
+            )
+
+
 class SrcinfoTests(unittest.TestCase):
     def test_regenerate_srcinfo_replaces_content_and_preserves_mode(self) -> None:
         with tempfile.TemporaryDirectory(prefix="pkgbuilds-test-") as directory:
@@ -240,7 +327,7 @@ class MainTests(GitRepoTestCase):
         self.write("pkgs/demo/.nvchecker.toml", "[demo]\n")
         self.commit_all("init(demo): 1")
 
-    def fake_run(self, cmd, *, cwd=None, capture=False, stdout=None):
+    def fake_run(self, cmd, *, cwd=None, capture=False, stdout=None, env=None):
         if cmd[:2] == ["git", "rev-parse"]:
             return subprocess.CompletedProcess(cmd, 0, stdout=f"{self.repo}\n")
         return subprocess.CompletedProcess(cmd, 0, stdout="")
@@ -299,6 +386,66 @@ class MainTests(GitRepoTestCase):
         self.assertFalse(any(command[:2] == ["git", "commit"] for command in commands))
         self.assertIn("demo: 1 -> 2", stdout.getvalue())
         self.assertIn("Dry run", stdout.getvalue())
+
+    def test_step_dry_run_uses_next_version(self) -> None:
+        entries = [
+            {
+                "pkgbase": "demo",
+                "status": "success",
+                "out_of_date": True,
+                "local_version": "1",
+                "upstream_version": "3",
+            }
+        ]
+        candidate = bump_pkgver.VersionCandidate("2", "v2")
+
+        with (
+            mock.patch.object(
+                bump_pkgver, "run", side_effect=self.fake_run
+            ) as run_mock,
+            mock.patch.object(bump_pkgver, "check_versions", return_value=entries),
+            mock.patch.object(bump_pkgver, "next_step_version", return_value=candidate),
+            mock.patch.object(sys, "argv", ["bump-pkgver.py", "--step", "--dry-run"]),
+            contextlib.redirect_stdout(io.StringIO()) as stdout,
+        ):
+            bump_pkgver.main()
+
+        commands = [call.args[0] for call in run_mock.call_args_list]
+        self.assertFalse(
+            any(command[:3] == ["pkgctl", "version", "upgrade"] for command in commands)
+        )
+        self.assertFalse(any(command[:2] == ["git", "commit"] for command in commands))
+        self.assertIn("demo: 1 -> 2", stdout.getvalue())
+        self.assertIn("Dry run", stdout.getvalue())
+
+    def test_step_updates_and_commits_next_version(self) -> None:
+        entries = [
+            {
+                "pkgbase": "demo",
+                "status": "success",
+                "out_of_date": True,
+                "local_version": "1",
+                "upstream_version": "3",
+            }
+        ]
+        candidate = bump_pkgver.VersionCandidate("2", "v2")
+        package = self.repo / "pkgs" / "demo"
+
+        with (
+            mock.patch.object(bump_pkgver, "run", side_effect=self.fake_run),
+            mock.patch.object(bump_pkgver, "check_versions", return_value=entries),
+            mock.patch.object(bump_pkgver, "next_step_version", return_value=candidate),
+            mock.patch.object(bump_pkgver, "update_package_version") as update_mock,
+            mock.patch.object(bump_pkgver, "regenerate_srcinfo") as srcinfo_mock,
+            mock.patch.object(bump_pkgver, "commit_bump") as commit_mock,
+            mock.patch.object(sys, "argv", ["bump-pkgver.py", "--step"]),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            bump_pkgver.main()
+
+        update_mock.assert_called_once_with(package, candidate)
+        srcinfo_mock.assert_called_once_with(package)
+        commit_mock.assert_called_once_with(self.repo, package, "bump(demo): 2")
 
 
 if __name__ == "__main__":
