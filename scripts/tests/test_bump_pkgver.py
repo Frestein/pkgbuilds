@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Regression tests for the package version bump helper."""
 
 import contextlib

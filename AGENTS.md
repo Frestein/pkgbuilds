@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
 # Repository conventions
 
 `README.org` describes the project. `docs/overview.org` is the source of truth

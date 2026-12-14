@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 #+title: Tooling
 #+author: Frestein
 #+description: Machine-readable commit scopes and generated prek configuration.

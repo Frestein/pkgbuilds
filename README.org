@@ -1,5 +1,7 @@
-#+title: pkgbuilds
+# SPDX-License-Identifier: GPL-3.0-or-later
+#+title: 📦 pkgbuilds
 #+author: Frestein
+#+email: fresteinart@gmail.com
 
 This repository holds the PKGBUILDs for the Arch packages I maintain. Each
 package lives in its own directory under =pkgs/=.
@@ -10,3 +12,7 @@ the matching package repositories on =aur.archlinux.org=.
 
 For the repository layout, workflows and package-specific rules, see
 [[file:docs/overview.org][docs/overview.org]].
+
+* License
+
+This project is distributed under the GNU General Public License v3.0 or later. See the [[file:LICENSE][LICENSE]] file for details.

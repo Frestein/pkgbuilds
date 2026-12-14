@@ -3,6 +3,8 @@ name: Commit message
 description: Use when drafting or creating commits in this repository. Commit rules live in docs/commit-conventions.org and canonical scopes live in docs/tooling.org.
 ---
 
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
 # Commit message workflow
 
 ## Source of truth
