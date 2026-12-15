@@ -9,7 +9,8 @@
   =LICENSE=, =LICENSES/= and =REUSE.toml=.
 - =docs/= — documentation for the workflows, conventions and formatting.
 - =scripts/= — maintenance helpers invoked by path: =bump-pkgver.py=,
-  =publish-aur.py=, =check-packages.py= and =check-commit-body.py=.
+  =publish-aur.py=, =check-packages.py=, =check-licenses.py=,
+  =check-commit-body.py= and =check-skills.py=.
 - =prek.toml= — generated Git hooks; see
   [[file:tooling.org][tooling.org]].
 - =.gitattributes= — marks the literate Org sources and generated files.
@@ -92,6 +93,9 @@ Two licenses meet in this repository and must not be mixed.
   Contributors". A personal copyright line passes =reuse lint= but fails that
   check, so =reuse lint= is the check used here. Adopting the Arch text is
   what keeps a package eligible for the official repositories.
+- In this monorepo =reuse lint= is run on an isolated copy of each authored
+  package by =scripts/check-licenses.py=: REUSE resolves the VCS root, so a
+  root-level run cannot see the per-package =LICENSES/= directory.
 - Adopted packages keep the previous maintainers as =# Contributor:= lines and
   are not relicensed without their consent.
 - MIT and BSD upstream licenses embed a copyright line and must be installed to
@@ -146,6 +150,10 @@ dumping the image; otherwise the executable records build-time paths and
 fails on other machines. The nightly packages also build =libts-wrapper.so=
 against the system tree-sitter.
 
+All Lem packages use =options=('!strip')=: stripping removes the Lisp core
+appended by =save-lisp-and-die=, which makes the executable fail with
+=Can't find sbcl.core=.
+
 ** lem-sdl2 and lem-sdl3-nightly
 
 =lem-sdl2= tracks the stable =v*= tags with =make sdl2=; =lem-sdl3-nightly=
@@ -155,11 +163,9 @@ across all Lem packages prevent them from fighting over =/usr/bin/lem=.
 
 ** lem-webview-nightly
 
-The package tracks the moving =nightly-latest= tag. =options=('!strip')= is
-required: =strip= removes the Lisp core appended by =save-lisp-and-die=,
-which makes the executable fail with =Can't find sbcl.core=. Installation
-includes the executable in =/usr/bin/lem=, native libraries in
-=/usr/lib/lem/=, a desktop entry and an icon. The package depends on
-=webkit2gtk-4.1= and =gtk3= because the bundled =libwebview= links those
-libraries. There is no stable =lem-webview= package because the latest
-stable upstream tag (=v2.3.0=) does not contain a =webview= build target.
+The package tracks the moving =nightly-latest= tag. Installation includes the
+executable in =/usr/bin/lem=, native libraries in =/usr/lib/lem/=, a desktop
+entry and an icon. The package depends on =webkit2gtk-4.1= and =gtk3= because
+the bundled =libwebview= links those libraries. There is no stable
+=lem-webview= package because the latest stable upstream tag (=v2.3.0=) does
+not contain a =webview= build target.
