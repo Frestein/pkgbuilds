@@ -36,7 +36,7 @@ scopes = [
 #+end_src
 
 #+name: scope-list
-#+begin_src emacs-lisp :results raw :exports none
+#+begin_src emacs-lisp :tangle no :results raw :exports none
 (let ((file (or buffer-file-name
                 (error "Tangle this block from the Org file"))))
   (with-temp-buffer
@@ -131,6 +131,14 @@ entry = "python3 scripts/check-packages.py --srcinfo"
 language = "system"
 stages = ["pre-commit"]
 files = "^pkgs/"
+
+[[repos.hooks]]
+id = "check-skills"
+name = "Check skill metadata, links and formatting"
+entry = "python3 scripts/check-skills.py"
+language = "system"
+stages = ["pre-commit"]
+files = "^\\.agents/skills/.*\\.md$"
 #+end_src
 
 Tangle this file with =M-x org-babel-tangle-file= from the repository root.
@@ -143,5 +151,7 @@ Install and update the hooks with =prek install= and =prek update=. The
 and the regression tests in =scripts/tests/=. The =check-packages= hook
 verifies package lists, canonical scopes and nvchecker metadata. The
 =check-srcinfo= hook verifies that changed packages have current =.SRCINFO=
-files by regenerating them from the index in a temporary directory.
-=prek.toml= is =linguist-generated=; keep that attribute.
+files by regenerating them from the index in a temporary directory. The
+=check-skills= hook validates skill frontmatter, duplicate IDs, local links
+and prettier formatting. =prek.toml= is =linguist-generated=; keep that
+attribute.

@@ -1,22 +1,26 @@
 ---
 name: Commit message
-description: Use when drafting or creating commits in this repository. Commit rules live in docs/commit-conventions.org and canonical scopes live in docs/tooling.org.
+description: 'Use when the user asks to write or create a commit in Russian or English ("напиши коммит", "пиши коммит", "write a commit"), or when preparing changes for a commit in this repository. Commit rules live in docs/commit-conventions.org and canonical scopes live in docs/tooling.org.'
 ---
 
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 
 # Commit message workflow
 
-## Source of truth
+## Iron rule
 
 Resolve the repository root with `git rev-parse --show-toplevel`. Read
 `docs/commit-conventions.org` and the `canonical-scopes` block in
-`docs/tooling.org` before drafting a message. Never copy conventions from
-another repository.
+`docs/tooling.org` before drafting a message. They are the project-specific
+source of truth; never copy conventions from another repository. Follow the
+global `git-workflow` skill for general commit workflow and history rules.
 
-## Draft
+## Project rules
 
-- Use one type and at most one canonical scope. Do not invent aliases.
+- Use one allowed type from `docs/commit-conventions.org`, including the
+  project-specific `bump` and `init` types.
+- Use at most one canonical scope from `docs/tooling.org`. Do not invent scopes
+  or aliases.
 - Package scopes must exactly match a directory under `pkgs/`.
 - AUR-bound changes touch one package per commit. Use `bump(<pkg>): <version>`
   for upgrades and `init(<pkg>): <version>` for new packages. The deprecated
@@ -28,15 +32,12 @@ another repository.
 - Keep one logical change per commit. Split unrelated fixes, cleanups and
   documentation changes.
 
-## Workflow
+## Verification
 
-1. Run `git status --short` and inspect `git diff` before staging.
-2. Stage only the intended files; never use `git add -A` blindly.
-3. Review `git diff --cached --stat` and `git diff --cached --check`.
-4. Create the commit with explicit subject and body arguments.
-5. Verify with `git show --stat --oneline HEAD` and run
-   `python3 scripts/check-commit-body.py .git/COMMIT_EDITMSG`.
+- Review `git diff --cached --stat` and `git diff --cached --check`.
+- Verify the message width with
+  `python3 scripts/check-commit-body.py .git/COMMIT_EDITMSG`.
+- Verify the commit with `git show --stat --oneline HEAD`.
 
-Do not commit, push or publish without an explicit user request. Never
-force-push. Amending requires the same publication checks as in the global
-agent instructions.
+Do not commit, push or publish without an explicit user request. Follow the
+global `git-workflow` skill for amend, `fixup!`, rewrite and worktree rules.

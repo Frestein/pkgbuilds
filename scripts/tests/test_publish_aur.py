@@ -5,6 +5,7 @@
 import contextlib
 import importlib.util
 import io
+import os
 import subprocess
 import tempfile
 import unittest
@@ -19,6 +20,11 @@ spec.loader.exec_module(publish_aur)
 
 class GitRepoTestCase(unittest.TestCase):
     def setUp(self) -> None:
+        self._git_env = {
+            key: os.environ.pop(key)
+            for key in list(os.environ)
+            if key.startswith("GIT_")
+        }
         self._tempdir = tempfile.TemporaryDirectory(prefix="pkgbuilds-test-")
         self.root = Path(self._tempdir.name)
         self.repo = self.root / "repo"
@@ -30,6 +36,7 @@ class GitRepoTestCase(unittest.TestCase):
 
     def tearDown(self) -> None:
         self._tempdir.cleanup()
+        os.environ.update(self._git_env)
 
     def git(self, *args: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(

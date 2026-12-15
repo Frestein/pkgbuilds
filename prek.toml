@@ -71,3 +71,11 @@ entry = "python3 scripts/check-packages.py --srcinfo"
 language = "system"
 stages = ["pre-commit"]
 files = "^pkgs/"
+
+[[repos.hooks]]
+id = "check-skills"
+name = "Check skill metadata, links and formatting"
+entry = "python3 scripts/check-skills.py"
+language = "system"
+stages = ["pre-commit"]
+files = "^\\.agents/skills/.*\\.md$"
