@@ -327,6 +327,33 @@ class CommitBumpTests(GitRepoTestCase):
         self.assertEqual(staged, ["unrelated.txt"])
 
 
+class FirefoxNativeTests(unittest.TestCase):
+    def test_invalid_native_version_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="pkgbuilds-test-") as directory:
+            package = Path(directory)
+            (package / "PKGBUILD").write_text(
+                "pkgname=firefox-tridactyl-native\n"
+                "pkgver=1\n"
+                "_nativever=0.1\n"
+                "pkgrel=1\n",
+                encoding="utf-8",
+            )
+            (package / "check-native-version").write_text(
+                "#!/bin/sh\nprintf 'not a version\\n'\n",
+                encoding="utf-8",
+            )
+            with (
+                contextlib.redirect_stderr(io.StringIO()) as stderr,
+                self.assertRaises(SystemExit) as raised,
+            ):
+                bump_pkgver.update_firefox_native(
+                    package, bump_pkgver.VersionCandidate("2", "v2")
+                )
+
+            self.assertEqual(raised.exception.code, 1)
+            self.assertIn("invalid native host version", stderr.getvalue())
+
+
 class MainTests(GitRepoTestCase):
     def setUp(self) -> None:
         super().setUp()

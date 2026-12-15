@@ -332,6 +332,8 @@ def update_firefox_native(path: Path, candidate: VersionCandidate) -> None:
     native_version = result.stdout.strip()
     if not native_version:
         fail(f"{path.name}: could not determine the native host version")
+    if re.fullmatch(r"[0-9]+(?:\.[0-9]+)*", native_version) is None:
+        fail(f"{path.name}: invalid native host version {native_version!r}")
 
     pkgbuild = path / "PKGBUILD"
     text = pkgbuild.read_text(encoding="utf-8")
