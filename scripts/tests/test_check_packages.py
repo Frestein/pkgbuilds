@@ -142,6 +142,28 @@ class RepositoryTests(RepoTestCase):
 
         self.assertTrue(any("missing .SRCINFO" in error for error in errors))
 
+    def test_pkgbuild_space_indentation_is_rejected(self) -> None:
+        self.make_package()
+        self.write(
+            "pkgs/demo/PKGBUILD",
+            "pkgname=demo\nbuild() {\n  make\n}\n",
+        )
+        self.write_metadata()
+
+        errors = check_packages.check_repository(self.repo)
+
+        self.assertTrue(any("use tabs" in error for error in errors))
+
+    def test_pkgbuild_tab_indentation_passes(self) -> None:
+        self.make_package()
+        self.write(
+            "pkgs/demo/PKGBUILD",
+            "pkgname=demo\nbuild() {\n\tmake\n}\n",
+        )
+        self.write_metadata()
+
+        self.assertEqual(check_packages.check_repository(self.repo), [])
+
 
 class PackagePathTests(unittest.TestCase):
     def test_packages_from_paths(self) -> None:

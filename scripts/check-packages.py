@@ -112,6 +112,31 @@ def check_nvchecker(repo: Path, packages: list[str]) -> list[str]:
     return errors
 
 
+def pkgbuild_indentation_errors(repo: Path, package: str) -> list[str]:
+    errors = []
+    depth = 0
+    for number, line in enumerate(
+        (repo / PKGS_DIR / package / "PKGBUILD")
+        .read_text(encoding="utf-8")
+        .splitlines(),
+        1,
+    ):
+        stripped = line.lstrip(" \t")
+        if not stripped:
+            continue
+        if depth > 0 and line[:1].isspace():
+            indent = line[: len(line) - len(stripped)]
+            if " " in indent:
+                errors.append(
+                    f"{package}: PKGBUILD line {number}: use tabs for indentation"
+                )
+        if stripped.endswith("{"):
+            depth += 1
+        elif stripped.startswith("}"):
+            depth = max(0, depth - 1)
+    return errors
+
+
 def check_repository(repo: Path) -> list[str]:
     packages = package_dirs(repo)
     if not packages:
@@ -135,6 +160,7 @@ def check_repository(repo: Path) -> list[str]:
     for package in packages:
         if not (repo / PKGS_DIR / package / ".SRCINFO").is_file():
             errors.append(f"{package}: missing .SRCINFO")
+        errors.extend(pkgbuild_indentation_errors(repo, package))
     errors.extend(check_nvchecker(repo, packages))
     return errors
 

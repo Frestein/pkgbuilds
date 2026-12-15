@@ -139,6 +139,15 @@ entry = "python3 scripts/check-skills.py"
 language = "system"
 stages = ["pre-commit"]
 files = "^\\.agents/skills/.*\\.md$"
+
+[[repos.hooks]]
+id = "check-licenses"
+name = "Check package licensing metadata"
+entry = "python3 scripts/check-licenses.py"
+language = "system"
+stages = ["pre-commit"]
+pass_filenames = false
+always_run = true
 #+end_src
 
 Tangle this file with =M-x org-babel-tangle-file= from the repository root.
@@ -149,9 +158,11 @@ Install and update the hooks with =prek install= and =prek update=. The
 =commit-msg= hook runs
 [[file:../scripts/check-commit-body.py][scripts/check-commit-body.py]]; the =pre-commit= stage runs generic file checks
 and the regression tests in =scripts/tests/=. The =check-packages= hook
-verifies package lists, canonical scopes and nvchecker metadata. The
-=check-srcinfo= hook verifies that changed packages have current =.SRCINFO=
-files by regenerating them from the index in a temporary directory. The
-=check-skills= hook validates skill frontmatter, duplicate IDs, local links
-and prettier formatting. =prek.toml= is =linguist-generated=; keep that
+verifies package lists, canonical scopes, nvchecker metadata and PKGBUILD
+indentation. The =check-srcinfo= hook verifies that changed packages have
+current =.SRCINFO= files by regenerating them from the index in a temporary
+directory. The =check-skills= hook validates skill frontmatter, duplicate
+IDs, local links and prettier formatting. The =check-licenses= hook checks
+per-package licensing metadata and runs =reuse lint= on an isolated copy of
+each authored package. =prek.toml= is =linguist-generated=; keep that
 attribute.

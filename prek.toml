@@ -79,3 +79,12 @@ entry = "python3 scripts/check-skills.py"
 language = "system"
 stages = ["pre-commit"]
 files = "^\\.agents/skills/.*\\.md$"
+
+[[repos.hooks]]
+id = "check-licenses"
+name = "Check package licensing metadata"
+entry = "python3 scripts/check-licenses.py"
+language = "system"
+stages = ["pre-commit"]
+pass_filenames = false
+always_run = true

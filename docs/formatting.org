@@ -20,6 +20,13 @@
 - Align tables with =org-table-align=; never align them by hand.
 - Tangle =prek.toml= from =docs/tooling.org= with =org-babel-tangle-file=.
 
+* Shell
+
+- Use tabs for indentation with a visual width of 2 columns. This applies to
+  =PKGBUILD= files as well as shell scripts.
+- The =check-packages= hook rejects space indentation inside PKGBUILD
+  functions.
+
 * Markdown
 
 - Format with =prettier --write= and verify with =prettier --check=.
@@ -36,5 +43,6 @@ prek run --all-files
 #+end_src
 
 =prek run --all-files= runs the generic file checks, Python tests, skill
-metadata checks and package metadata checks. =check-srcinfo= uses the index, so
-stage package changes before relying on its result.
+metadata checks, package metadata checks, PKGBUILD indentation checks and
+license checks. =check-srcinfo= and =check-licenses= use the index, so stage
+package changes before relying on their result.
