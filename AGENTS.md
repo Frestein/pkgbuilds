@@ -17,3 +17,11 @@ skill.
 
 - Do not commit, push or publish without an explicit request.
 - Ask before destructive or history-rewriting operations.
+
+## Package commits
+
+Changes under `pkgs/<pkg>/` are AUR-bound. Each commit may touch exactly one
+package directory, must contain no files outside that package directory, and
+must use `type(<pkg>): ...` with the exact package name as scope. Never batch
+PKGBUILD edits across packages or mix them with tooling or documentation; the
+`check-package-commits` commit-msg hook enforces this.

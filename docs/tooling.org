@@ -107,6 +107,13 @@ language = "system"
 stages = ["commit-msg"]
 
 [[repos.hooks]]
+id = "check-package-commits"
+name = "Check package commit scope and grouping"
+entry = "python3 scripts/check-package-commits.py"
+language = "system"
+stages = ["commit-msg"]
+
+[[repos.hooks]]
 id = "python-tests"
 name = "Run Python tests"
 entry = "python3 -m unittest discover -s scripts/tests -p 'test_*.py'"
@@ -155,8 +162,10 @@ When driving Emacs from a shell, use =emacsclient= rather than
 =emacs --batch=.
 
 Install and update the hooks with =prek install= and =prek update=. The
-=commit-msg= hook runs
-[[file:../scripts/check-commit-body.py][scripts/check-commit-body.py]]; the =pre-commit= stage runs generic file checks
+=commit-msg= hooks run
+[[file:../scripts/check-commit-body.py][scripts/check-commit-body.py]] and
+[[file:../scripts/check-package-commits.py][scripts/check-package-commits.py]];
+the =pre-commit= stage runs generic file checks
 and the regression tests in =scripts/tests/=. The =check-packages= hook
 verifies package lists, canonical scopes, nvchecker metadata and PKGBUILD
 indentation. The =check-srcinfo= hook verifies that changed packages have

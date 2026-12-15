@@ -47,6 +47,13 @@ language = "system"
 stages = ["commit-msg"]
 
 [[repos.hooks]]
+id = "check-package-commits"
+name = "Check package commit scope and grouping"
+entry = "python3 scripts/check-package-commits.py"
+language = "system"
+stages = ["commit-msg"]
+
+[[repos.hooks]]
 id = "python-tests"
 name = "Run Python tests"
 entry = "python3 -m unittest discover -s scripts/tests -p 'test_*.py'"

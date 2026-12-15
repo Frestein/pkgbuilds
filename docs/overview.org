@@ -10,7 +10,7 @@
 - =docs/= — documentation for the workflows, conventions and formatting.
 - =scripts/= — maintenance helpers invoked by path: =bump-pkgver.py=,
   =publish-aur.py=, =check-packages.py=, =check-licenses.py=,
-  =check-commit-body.py= and =check-skills.py=.
+  =check-commit-body.py=, =check-package-commits.py= and =check-skills.py=.
 - =prek.toml= — generated Git hooks; see
   [[file:tooling.org][tooling.org]].
 - =.gitattributes= — marks the literate Org sources and generated files.

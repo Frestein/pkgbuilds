@@ -32,6 +32,18 @@ global `git-workflow` skill for general commit workflow and history rules.
 - Keep one logical change per commit. Split unrelated fixes, cleanups and
   documentation changes.
 
+## Package commits
+
+- Before staging, inspect paths with `git status --short`. If any path is
+  under `pkgs/`, stage and commit exactly one `pkgs/<pkg>/` directory at a
+  time; never include another package, tooling or documentation in the same
+  commit.
+- Use the exact package name as scope: `style(<pkg>): ...`, `fix(<pkg>): ...`,
+  `bump(<pkg>): <version>`, `init(<pkg>): <version>`.
+- Verify with `git diff --cached --name-only` that every staged path belongs
+  to that package. The `check-package-commits` commit-msg hook rejects mixed,
+  multi-package, unscoped or mismatched package commits.
+
 ## Verification
 
 - Review `git diff --cached --stat` and `git diff --cached --check`.

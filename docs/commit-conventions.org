@@ -48,6 +48,10 @@ verbatim, so write it as it should appear in the AUR commit.
 For AUR-bound changes:
 
 - One package per commit. Do not combine several packages in one commit.
+- A package commit may contain only files from its single =pkgs/<pkg>/=
+  directory; keep tooling and documentation in separate commits.
+- The =check-package-commits= commit-msg hook enforces this for staged paths and
+  requires the subject scope to equal the package name.
 - =telegram-tdlib= is bumped by exactly one upstream version at a time; see
   [[file:overview.org][overview.org]].
 - Non-package scopes such as =nvchecker= are ignored by the publisher.
@@ -56,6 +60,6 @@ For AUR-bound changes:
 
 The canonical scopes and the generated commit hooks live in
 [[file:tooling.org][docs/tooling.org]]. Edit that Org file, not the generated
-=prek.toml=. The =commit-msg= hook checks commit message width; the
-=pre-commit= stage runs generic file checks and the regression tests in
-=scripts/tests/=.
+=prek.toml=. The =commit-msg= hooks check commit message width and enforce
+one scoped package per commit; the =pre-commit= stage runs generic file checks
+and the regression tests in =scripts/tests/=.
