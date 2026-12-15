@@ -327,6 +327,25 @@ class CommitBumpTests(GitRepoTestCase):
         self.assertEqual(staged, ["unrelated.txt"])
 
 
+class ChecksumTests(unittest.TestCase):
+    def test_update_checksums_restores_tab_formatting(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="pkgbuilds-test-") as directory:
+            path = Path(directory)
+            completed = subprocess.CompletedProcess([], 0)
+
+            with mock.patch.object(
+                bump_pkgver, "run", return_value=completed
+            ) as run_mock:
+                bump_pkgver.update_checksums(path)
+
+            commands = [call.args[0] for call in run_mock.call_args_list]
+            self.assertEqual(
+                commands,
+                [["updpkgsums"], ["shfmt", "-w", "PKGBUILD"]],
+            )
+            self.assertEqual(run_mock.call_args_list[1].kwargs, {"cwd": path})
+
+
 class FirefoxNativeTests(unittest.TestCase):
     def test_invalid_native_version_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory(prefix="pkgbuilds-test-") as directory:

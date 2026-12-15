@@ -251,11 +251,12 @@ def set_pkgbuild_version(path: Path, version: str) -> None:
 
 
 def update_checksums(path: Path) -> None:
-    """Refresh checksums without leaving downloaded sources in the package."""
+    """Refresh checksums and restore the PKGBUILD tab indentation."""
     with tempfile.TemporaryDirectory(prefix="pkgbuilds-src-") as srcdest:
         env = os.environ.copy()
         env["SRCDEST"] = srcdest
         run(["updpkgsums"], cwd=path, env=env)
+    run(["shfmt", "-w", "PKGBUILD"], cwd=path)
 
 
 def resolve_tag_commit(url: str, tag: str) -> str:

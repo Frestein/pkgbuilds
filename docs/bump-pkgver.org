@@ -83,5 +83,6 @@ is installed during the process.
 * Requirements
 
 The =nvchecker= package provides the version checker; =devtools= provides
-=pkgctl=. The GitHub/GitLab token lives in the XDG keyfile and is never read
-or printed by the script.
+=pkgctl=; =shfmt= restores PKGBUILD tab indentation after =updpkgsums=. The
+GitHub/GitLab token lives in the XDG keyfile and is never read or printed by
+the script.
