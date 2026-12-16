@@ -44,6 +44,14 @@ global `git-workflow` skill for general commit workflow and history rules.
   to that package. The `check-package-commits` commit-msg hook rejects mixed,
   multi-package, unscoped or mismatched package commits.
 
+## Adding packages
+
+- Changes outside `pkgs/` are unscoped commits. Register a new package in
+  `scripts/publish-aur.py`, `docs/tooling.org` (regenerate `prek.toml`) and
+  `docs/aur-publish.org` in a separate unscoped commit.
+- Add `pkgs/<pkg>/` in a scoped `init(<pkg>): <version>` commit; do not mix the
+  package files with the registry commit.
+
 ## Verification
 
 - Review `git diff --cached --stat` and `git diff --cached --check`.

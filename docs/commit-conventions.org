@@ -56,6 +56,15 @@ For AUR-bound changes:
   [[file:overview.org][overview.org]].
 - Non-package scopes such as =nvchecker= are ignored by the publisher.
 
+* Adding a package
+
+Add a new package in two separate commits:
+
+1. An unscoped commit for repository metadata outside =pkgs/=: register the
+   package in =scripts/publish-aur.py=, =docs/tooling.org= (and regenerate
+   =prek.toml=) and =docs/aur-publish.org=.
+2. A scoped =init(<pkg>): <version>= commit containing only =pkgs/<pkg>/=.
+
 * Tooling
 
 The canonical scopes and the generated commit hooks live in
