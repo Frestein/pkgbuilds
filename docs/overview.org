@@ -135,6 +135,15 @@ To bump either package:
    and downloads the native host files to refresh checksums.
 4. Regenerate =.SRCINFO= and commit as =bump(<pkg>): <version>=.
 
+** deps-fnl and deps-fnl-git
+
+Both packages install the =deps= command from
+=codeberg.org/andreyorst/deps.fnl= to =/usr/bin/deps=. The tool is a single
+Fennel script executed with =fennel=; =git= is required for Git dependencies
+and =luarocks= is an optional dependency for Lua rock dependencies. The
+stable package tracks release tags, while =deps-fnl-git= tracks the default
+branch.
+
 ** lem and lem-nightly
 
 The unqualified name =lem= belongs to the ncurses frontend, the default in

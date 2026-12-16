@@ -18,6 +18,8 @@ PACKAGES = (
     "antifennel-git",
     "antifennel-lua54",
     "antifennel-lua55",
+    "deps-fnl",
+    "deps-fnl-git",
     "firefox-tridactyl-native",
     "firefox-tridactyl-native-bin",
     "lem",

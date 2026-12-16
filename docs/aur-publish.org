@@ -28,6 +28,7 @@ Always inspect the dry run before a real run.
 The following packages are published:
 
 - antifennel, antifennel-git, antifennel-lua54, antifennel-lua55
+- deps-fnl, deps-fnl-git
 - firefox-tridactyl-native, firefox-tridactyl-native-bin
 - lem, lem-nightly, lem-sdl2, lem-sdl3-nightly, lem-webview-nightly
 - pam-fde-boot-pw-git
