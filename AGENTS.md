@@ -25,3 +25,17 @@ package directory, must contain no files outside that package directory, and
 must use `type(<pkg>): ...` with the exact package name as scope. Never batch
 PKGBUILD edits across packages or mix them with tooling or documentation; the
 `check-package-commits` commit-msg hook enforces this.
+
+## Worktree integration
+
+Keep `main` linear when integrating a session branch:
+
+- Rebase the session branch onto current `main` from its worktree and rerun the
+  relevant checks before integrating.
+- From `main`, integrate with `git merge --ff-only <branch>`. Never use a plain
+  `git merge`, `--no-ff` or a hand-written merge commit; if `--ff-only` fails,
+  rebase the session branch and retry.
+- Do not overwrite, stash or commit unrelated uncommitted `main` changes; report
+  the conflict and ask the user.
+- After a fast-forward, verify linear history and remove the merged worktree
+  and branch.
