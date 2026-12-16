@@ -158,8 +158,12 @@ always_run = true
 #+end_src
 
 Tangle this file with =M-x org-babel-tangle-file= from the repository root.
-When driving Emacs from a shell, use =emacsclient= rather than
-=emacs --batch=.
+When driving Emacs from a shell, use =emacs-batch-eval= (isolated
+=emacs -Q --batch=) rather than =emacsclient= or bare =emacs --batch=:
+
+#+begin_src sh :tangle no :eval no
+emacs-batch-eval --eval '(progn (require '\''org) (let ((org-confirm-babel-evaluate nil)) (org-babel-tangle-file "docs/tooling.org")))'
+#+end_src
 
 Install and update the hooks with =prek install= and =prek update=. The
 =commit-msg= hooks run
