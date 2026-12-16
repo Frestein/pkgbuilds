@@ -5,9 +5,11 @@
 import importlib.util
 import os
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parents[1] / "check-licenses.py"
 spec = importlib.util.spec_from_file_location("check_licenses", SCRIPT)
@@ -97,6 +99,23 @@ class LicenseCheckTests(unittest.TestCase):
         (adopted / "PKGBUILD").write_text("pkgname=adopted\n", encoding="utf-8")
 
         self.assertEqual(check_licenses.authored_packages(self.root), ["authored"])
+
+    def test_check_repository_uses_packages_from_index(self) -> None:
+        saved_env = {
+            key: os.environ.pop(key)
+            for key in list(os.environ)
+            if key.startswith("GIT_")
+        }
+        try:
+            subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+            self.make_package("tracked")
+            subprocess.run(["git", "add", "pkgs/tracked"], cwd=self.root, check=True)
+            self.make_package("untracked")
+
+            with mock.patch.object(check_licenses, "check_package", return_value=[]):
+                self.assertEqual(check_licenses.check_repository(self.root), [])
+        finally:
+            os.environ.update(saved_env)
 
     @unittest.skipUnless(shutil.which("reuse"), "reuse is not installed")
     def test_reuse_lint_passes_on_isolated_package(self) -> None:

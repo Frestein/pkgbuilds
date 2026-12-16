@@ -82,9 +82,6 @@ def check_package(package_dir: Path, package: str) -> list[str]:
 
 
 def check_repository(repo: Path) -> list[str]:
-    packages = authored_packages(repo)
-    if not packages:
-        return []
     errors = []
     with tempfile.TemporaryDirectory(prefix="check-licenses-") as directory:
         prefix = f"{directory}{os.sep}"
@@ -99,8 +96,13 @@ def check_repository(repo: Path) -> list[str]:
             detail = result.stderr.strip() or f"exit status {result.returncode}"
             return [f"git checkout-index failed: {detail}"]
 
+        snapshot = Path(directory)
+        packages = authored_packages(snapshot)
+        if not packages:
+            return []
+
         def check(package: str) -> list[str]:
-            package_dir = Path(directory) / PKGS_DIR / package
+            package_dir = snapshot / PKGS_DIR / package
             if not package_dir.is_dir():
                 return [f"{package}: licensing files are not in the index"]
             return check_package(package_dir, package)
