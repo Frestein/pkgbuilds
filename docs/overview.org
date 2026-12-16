@@ -70,7 +70,11 @@ verbatim, so write both as they should appear in AUR. See
 metadata and hooks, not runtime behavior. Changes to =build()=, =package()=,
 native libraries or embedded paths require building the affected package and
 running a smoke test from outside the build tree (or in a clean chroot/install).
-Add a =check()= function when the package can detect such regressions.
+Add a =check()= function when the package can detect such regressions. For GUI
+frontends, =--version= is not enough: it can exit before initializing the
+frontend or reading bundled resources. Exercise the real frontend headlessly
+(for example with a dummy video driver and a staged resource directory) or at
+least initialize its resource-loading path.
 
 * Local builds
 
@@ -167,7 +171,9 @@ patch =extensions/terminal/ffi.lisp= so =terminal.so= is loaded from
 the dumped image; the build scripts also set
 =cffi:*foreign-library-directories*= to that directory before dumping. The
 =check()= function hides the build copy of =extensions/terminal/lib= and runs
-=./lem --version= to catch embedded build paths. The nightly packages also
+=./lem --version= to catch embedded build paths. The SDL packages also start
+their frontend headlessly with a dummy video driver and staged resources, so
+missing fonts or resource files fail the build. The nightly packages also
 build =libts-wrapper.so= against the system tree-sitter.
 
 All Lem packages use =options=('!strip')=: stripping removes the Lisp core
@@ -180,6 +186,10 @@ appended by =save-lisp-and-die=, which makes the executable fail with
 tracks =nightly-latest= with =make sdl3=. SDL2 is deprecated upstream and
 SDL3 is experimental. These are optional frontends; the mutual =conflicts=
 across all Lem packages prevent them from fighting over =/usr/bin/lem=.
+Both packages install =frontends/sdl*/resources/= to
+=/usr/share/lem/resources/= and patch =resource.lisp= to resolve resources at
+runtime from =$LEM_RESOURCE_DIRECTORY= or =/usr/share/lem/= instead of the
+ASDF build path stored in the dumped image.
 
 ** lem-webview-nightly
 
