@@ -80,7 +80,9 @@ rev = "v5.0.0"
 [[repos.hooks]]
 id = "trailing-whitespace"
 stages = ["pre-commit"]
-exclude = "\\.patch$"
+# Temporary exception: the tclint patches predate whitespace checking
+# and are pending upstream.
+exclude = "(^|/)tclint(-git)?/pygls-2\\.patch$"
 
 [[repos.hooks]]
 id = "end-of-file-fixer"

@@ -5,6 +5,8 @@
 * General
 
 - Use LF line endings, one trailing newline and no trailing whitespace.
+  Unified diff patch files follow the same rule: write empty context lines as
+  empty lines rather than with the usual single-space prefix.
 - Edit source files only. Regenerate =prek.toml= from =docs/tooling.org= and
   =.SRCINFO= from the package's =PKGBUILD=.
 - Do not edit generated files by hand.
