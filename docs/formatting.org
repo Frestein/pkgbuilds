@@ -45,4 +45,7 @@ prek run --all-files
 =prek run --all-files= runs the generic file checks, Python tests, skill
 metadata checks, package metadata checks, PKGBUILD indentation checks and
 license checks. =check-srcinfo= and =check-licenses= use the index, so stage
-package changes before relying on their result.
+package changes before relying on their result. For package changes that
+affect built artifacts or native libraries, also build the package and run
+its =check()= or a runtime smoke test as described in
+[[file:overview.org][overview.org]].

@@ -17,6 +17,9 @@ skill.
 
 - Do not commit, push or publish without an explicit request.
 - Ask before destructive or history-rewriting operations.
+- After changing `build()`, `package()`, native libraries or embedded paths,
+  build the affected package and run its `check()` or a runtime smoke test;
+  `prek` alone does not catch embedded build-time paths.
 
 ## Package commits
 

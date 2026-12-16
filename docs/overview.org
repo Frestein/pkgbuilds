@@ -64,6 +64,14 @@ deprecated. The scope is stripped by the publisher and the body is copied
 verbatim, so write both as they should appear in AUR. See
 [[file:commit-conventions.org][commit-conventions.org]].
 
+* Testing package changes
+
+=prek=, =check-packages.py= and =check-packages.py --srcinfo= validate
+metadata and hooks, not runtime behavior. Changes to =build()=, =package()=,
+native libraries or embedded paths require building the affected package and
+running a smoke test from outside the build tree (or in a clean chroot/install).
+Add a =check()= function when the package can detect such regressions.
+
 * Local builds
 
 Chroot builds of VCS packages must run from a copy under =/tmp/aur=:
@@ -153,11 +161,14 @@ the moving =nightly-latest= tag and has no nvchecker config because it is a
 VCS package. All Lem packages install the executable to =/usr/bin/lem= and
 declare mutual =conflicts=.
 
-Native helper libraries are installed under =/usr/lib/lem/=. The build
-scripts set =cffi:*foreign-library-directories*= to that directory before
-dumping the image; otherwise the executable records build-time paths and
-fails on other machines. The nightly packages also build =libts-wrapper.so=
-against the system tree-sitter.
+Native helper libraries are installed under =/usr/lib/lem/=. The packages
+patch =extensions/terminal/ffi.lisp= so =terminal.so= is loaded from
+=/usr/lib/lem/= at runtime instead of recording the build-directory path in
+the dumped image; the build scripts also set
+=cffi:*foreign-library-directories*= to that directory before dumping. The
+=check()= function hides the build copy of =extensions/terminal/lib= and runs
+=./lem --version= to catch embedded build paths. The nightly packages also
+build =libts-wrapper.so= against the system tree-sitter.
 
 All Lem packages use =options=('!strip')=: stripping removes the Lisp core
 appended by =save-lisp-and-die=, which makes the executable fail with
