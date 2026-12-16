@@ -186,6 +186,8 @@ across all Lem packages prevent them from fighting over =/usr/bin/lem=.
 The package tracks the moving =nightly-latest= tag. Installation includes the
 executable in =/usr/bin/lem=, native libraries in =/usr/lib/lem/=, a desktop
 entry and an icon. The package depends on =webkit2gtk-4.1= and =gtk3= because
-the bundled =libwebview= links those libraries. There is no stable
-=lem-webview= package because the latest stable upstream tag (=v2.3.0=) does
-not contain a =webview= build target.
+the bundled =libwebview= links those libraries. The Quicklisp =webview=
+dependency is patched to load =libwebview.so*= from =/usr/lib/lem/= at
+runtime, and packaging finds the library without a hard-coded version suffix.
+There is no stable =lem-webview= package because the latest stable upstream
+tag (=v2.3.0=) does not contain a =webview= build target.
